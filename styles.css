@@ -188,13 +188,19 @@ p { margin: 0 0 1em; color: var(--muted); }
   .nav__full { display: none; }
   .nav__short { display: inline; }
 }
-/* Très petits écrans : icônes seules, sauf la page en cours qui garde son nom */
+/* Très petits écrans : icône avec son nom en petit dessous, pour savoir où l'on va */
 @media (max-width: 660px) {
-  .nav .logo { font-size: 1.2rem; }
-  .nav__link { padding: 9px; }
-  .nav__link .nav__short { display: none; }
-  .nav__link.is-active { padding: 8px 12px; }
-  .nav__link.is-active .nav__short { display: inline; }
+  .nav { gap: 8px; }
+  .nav .logo { font-size: 1.05rem; }
+  .nav__links { gap: 4px; }
+  .nav__link, .nav__link.is-active { flex-direction: column; gap: 2px; min-width: 52px; padding: 5px 6px 4px; border-radius: 12px; font-size: .66rem; line-height: 1.1; }
+  .nav__link svg { width: 17px; height: 17px; }
+  .nav__link .nav__short { display: inline; }
+  /* Lien Triathlon affiché (accès privé) : un bouton de plus, on resserre */
+  .nav:has([data-tri]:not([hidden])) { gap: 6px; }
+  .nav:has([data-tri]:not([hidden])) .logo { font-size: .95rem; }
+  .nav:has([data-tri]:not([hidden])) .nav__links { gap: 3px; }
+  .nav:has([data-tri]:not([hidden])) .nav__link { min-width: 44px; padding: 5px 4px 4px; }
 }
 
 /* ----- Icônes : dégradé du logo, en blanc sur un fond en dégradé ----- */
