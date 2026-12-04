@@ -27,7 +27,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Inter:wght@400;500;600;700&family=Exo+2:ital,wght@1,900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css?v=155">
-  <link rel="stylesheet" href="home.css?v=145">
+  <link rel="stylesheet" href="home.css?v=146">
   <!-- Thème couleurs du logo : supprimer cette ligne pour revenir au rose d'origine -->
   <link rel="stylesheet" href="theme-logo.css?v=142">
   <link rel="stylesheet" href="theme-light.css?v=143">
@@ -57,14 +57,20 @@
           <p class="h-pill reveal"><span></span> Gratuit · Sans inscription</p>
           <h1 class="reveal">Prépare ta course <span class="grad">au mètre près.</span></h1>
           <p class="h-hero__lead reveal">Trace ton parcours, connais chaque montée, et cours à la bonne allure du départ à l'arrivée. Loopace calcule tes temps de passage <strong>en tenant compte du dénivelé</strong>.</p>
-          <div class="h-hero__actions reveal">
-            <a href="parcours.html" class="btn btn--big">Tracer mon parcours</a>
-            <a href="allure.html" class="btn btn--ghost btn--big">Calculer mon allure</a>
+          <!-- Reprendre : derniers parcours et séance enregistrés dans ce navigateur (rempli par script.js) -->
+          <div class="h-resume reveal" id="resume" hidden>
+            <p class="h-resume__title">Reprendre</p>
+            <ul class="h-resume__list" id="resumeList"></ul>
           </div>
+          <nav class="h-tools reveal" aria-label="Choisis ton outil">
+            <a href="parcours.html" class="h-tools__item"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="url(#lpGrad)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 19H14a3.5 3.5 0 0 0 0-7h-4a3.5 3.5 0 0 1 0-7h5.5" stroke-dasharray="2.4 3.2"/><circle cx="5.5" cy="19" r="2"/><circle cx="18" cy="5" r="2.6" class="ico-dot" fill="url(#lpGrad)" stroke="none"/></svg><strong>Tracer un parcours</strong><span>Distance, dénivelé, GPX</span></a>
+            <a href="allure.html" class="h-tools__item"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="url(#lpGrad)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g transform="translate(1.5 0)"><circle cx="13" cy="13.5" r="7.5"/><path d="M13 10v3.5l2.5 1.5M11 2.5h4M13 2.5V6"/><path d="M1 11h2.5M0 15h2.5" opacity=".7"/></g></svg><strong>Calculer mon allure</strong><span>Temps de passage, montées comprises</span></a>
+            <a href="seance.html" class="h-tools__item"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="url(#lpGrad)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 18h4v-5h4v5h3V7h4v11h5"/><circle cx="15" cy="3.5" r="1.4" class="ico-dot" fill="url(#lpGrad)" stroke="none"/></svg><strong>Séance → boucle</strong><span>La boucle qui va avec ta séance</span></a>
+          </nav>
           <ul class="h-hero__proof reveal">
-            <li><strong>Carte</strong> OpenStreetMap</li>
-            <li><strong>GPX</strong> Coros, Garmin, Suunto, Strava…</li>
-            <li><strong>Vidéo 3D</strong> MP4</li>
+            <li>Rien à installer</li>
+            <li>Tes données restent chez toi</li>
+            <li>Marche avec ta montre</li>
           </ul>
         </div>
 
@@ -291,7 +297,7 @@
     </div>
   </footer>
 
-  <script src="script.js?v=155"></script>
+  <script src="script.js?v=156"></script>
   <script src="home-demos.js?v=146"></script>
 </body>
 </html>

@@ -952,6 +952,25 @@ async function readSessionFile(file) {
 }
 
 // Met une séance importée dans la zone de texte
+// Séance lue : on garde les étapes en couleur et on replie le texte brut derrière « Modifier le texte »
+function foldText(fold) {
+  const example = $("workoutText").value === EXAMPLE;
+  fold = fold && !!workout;
+  $("workoutText").hidden = fold;
+  $("textBar").hidden = !fold;
+  $("pasteHint").hidden = fold;
+  $("textBarLabel").textContent = example ? "Exemple de séance : importe ou colle la tienne." : "Ta séance est lue : ses étapes sont ci-dessous.";
+  $("editTextBtn").textContent = example ? "Coller ma séance" : "Modifier le texte";
+}
+$("editTextBtn").addEventListener("click", () => {
+  if ($("workoutText").value === EXAMPLE) {
+    $("workoutText").value = "";
+    readWorkout(); // on retire aussi la durée et les étapes de l'exemple
+  }
+  foldText(false);
+  $("workoutText").focus();
+});
+
 function useImported(r) {
   if (r.sport) setSport(r.sport);
   $("workoutText").value = r.text;
@@ -959,6 +978,7 @@ function useImported(r) {
   loopKmTouched = false;
   readWorkout();
   save();
+  foldText(true);
   fitMsg(`${r.name ? `« ${r.name} »` : "Séance"} importée depuis ${r.file} (${SPORTS[sport].name}).${r.notes.length ? ` À savoir : ${r.notes.join(" ; ")}.` : ""}`);
   document.querySelectorAll("#importList button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.i === String(r.i))));
 }
@@ -1077,8 +1097,11 @@ $("loopKm").addEventListener("input", () => {
 /* =========================================================
    2. Carte et point de départ
    ========================================================= */
-const map = L.map("map", { zoomControl: false }).setView([46.6, 2.4], 6);
+const map = L.map("map", { zoomControl: false, scrollWheelZoom: false }).setView([46.6, 2.4], 6);
 L.control.zoom({ position: "bottomright" }).addTo(map);
+// La molette ne zoome qu'après un clic sur la carte : faire défiler la page ne reste plus bloqué dessus
+map.on("click focus", () => map.scrollWheelZoom.enable());
+map.getContainer().addEventListener("mouseleave", () => map.scrollWheelZoom.disable());
 rememberMapView(map);
 const OSM = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
 const streetUrl = location.protocol.startsWith("http")
@@ -1154,7 +1177,7 @@ const targetMeters = () => Number(String($("loopKm").value).replace(",", ".")) *
 function updateLoopButton() {
   const ok = start && targetMeters() >= 500;
   $("loopBtn").disabled = !ok;
-  $("loopBtn").textContent = loop ? "Une autre boucle" : "Créer ma boucle";
+  $("loopBtn").textContent = loop ? "Une autre boucle" : !start ? "Choisis d'abord ton départ" : !(targetMeters() >= 500) ? "Indique la longueur" : "Créer ma boucle";
   if (!start) $("loopHelp").textContent = "Clique sur la carte, cherche un lieu ou utilise ta position pour choisir le départ.";
   else if (!(targetMeters() >= 500)) $("loopHelp").textContent = "Indique la longueur de la boucle (au moins 0,5 km).";
   else $("loopHelp").textContent = "";
@@ -1547,6 +1570,7 @@ function save() {
     loopKmTouched = true;
   }
   readWorkout();
+  foldText(true);
   if (saved?.start) setStart(saved.start, true);
   updateLoopButton();
 })();

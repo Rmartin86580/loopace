@@ -28,8 +28,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Inter:wght@400;500;600&family=Exo+2:ital,wght@1,900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css?v=155">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-  <link rel="stylesheet" href="allure.css?v=139">
-  <link rel="stylesheet" href="seance.css?v=160">
+  <link rel="stylesheet" href="allure.css?v=141">
+  <link rel="stylesheet" href="seance.css?v=161">
   <!-- Thème couleurs du logo : supprimer cette ligne pour revenir au rose d'origine -->
   <link rel="stylesheet" href="theme-logo.css?v=142">
   <link rel="stylesheet" href="theme-light.css?v=143">
@@ -55,7 +55,7 @@
       <div class="container">
         <p class="eyebrow">Outil</p>
         <h1>Séance <span class="grad">→ boucle</span></h1>
-        <p>Tu as ta séance, il te manque le parcours ? Importe ta séance (.fit, .zwo, .tcx…) ou colle le texte, choisis ton point de départ : on te trace la boucle qui va avec.</p>
+        <p>Importe ou colle ta séance, choisis ton départ : on te trace la boucle de la bonne longueur.</p>
       </div>
     </section>
 
@@ -70,10 +70,14 @@
             <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="url(#lpGrad)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>
             Importer une séance
           </button>
-          <span>ou colle-la ci-dessous</span>
+          <span id="pasteHint">ou colle-la ci-dessous</span>
         </div>
         <p class="se-status" id="fitMsg" role="status" hidden></p>
         <div class="se-imports" id="importList" hidden></div>
+        <div class="se-textbar" id="textBar" hidden>
+          <span id="textBarLabel"></span>
+          <button type="button" class="btn btn--ghost" id="editTextBtn">Modifier le texte</button>
+        </div>
         <textarea id="workoutText" class="se-text" rows="10" spellcheck="false" aria-label="Ta séance, une étape par ligne" placeholder="Warm up&#10;21 min @ 06:19-07:22 min/km&#10;&#10;1. Répéter 12 fois&#10;   1. Hard&#10;1 min @ 03:57-04:08 min/km"></textarea>
         <!-- Masqué pour l'instant : choix de l'appli (explications + exemples) et champ VMA.
              Pour les réafficher, retirer ce commentaire : seance.js gère leur absence.
@@ -189,9 +193,9 @@
     <span>© <span id="year"></span> Loopace · Tous droits réservés · Utilisation par des IA interdite · <a href="mentions-legales.html">Mentions légales</a> · Une idée, un bug&nbsp;? <a href="mailto:rotiby@outlook.fr">rotiby@outlook.fr</a></span>
   </footer>
 
-  <script src="script.js?v=155"></script>
+  <script src="script.js?v=156"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
   <script src="fit.js?v=150"></script>
-  <script src="seance.js?v=161"></script>
+  <script src="seance.js?v=163"></script>
 </body>
 </html>

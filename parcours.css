@@ -538,3 +538,35 @@
 .sport-pick > span { font-size: .85rem; font-weight: 600; color: var(--muted); }
 .sport-pick .seg button { display: inline-flex; align-items: center; gap: 6px; }
 .sport-pick .seg svg { width: 16px; height: 16px; }
+
+/* ----- Simplification : astuces repliées, actions cachées tant que rien n'est tracé ----- */
+.tips { font-size: .85rem; color: var(--muted); margin-top: 8px; }
+.tips summary { cursor: pointer; color: var(--pink); font-weight: 600; width: fit-content; }
+.tips ul { margin: 8px 0 0; padding-left: 1.1em; display: grid; gap: 4px; }
+.route-import { display: flex; flex-wrap: wrap; gap: 8px; }
+.route-import .count { color: var(--muted); font-weight: 500; }
+.route-actions { display: flex; flex-direction: column; gap: 22px; }
+.route-actions[hidden] { display: none; }
+
+/* Bandeau sur la carte : seulement sur téléphone, où le panneau est sous la carte */
+.map-stats { display: none; }
+@media (max-width: 860px) {
+  .map-stats:not([hidden]) {
+    position: absolute; z-index: 500; left: 12px; right: 64px; bottom: 12px;
+    display: flex; align-items: center; gap: 8px;
+    padding: 8px 8px 8px 14px; border-radius: 14px;
+    background: rgba(21, 41, 31, .92); backdrop-filter: blur(8px);
+    border: 1px solid rgba(var(--accent-rgb), .35); color: #F7FAEF;
+  }
+  .map-stats__nums { display: grid; flex: 1; min-width: 0; line-height: 1.2; }
+  .map-stats__nums strong { font-size: 1.1rem; }
+  .map-stats__nums span { font-size: .78rem; color: #c9d4c5; }
+  .map-stats button {
+    display: inline-flex; flex-direction: column; align-items: center; gap: 2px;
+    padding: 6px 8px; border: 0; border-radius: 10px; background: rgba(247, 250, 239, .08);
+    color: #F7FAEF; font: 600 .68rem var(--font-body, sans-serif); cursor: pointer;
+  }
+  .map-stats button:disabled { opacity: .4; cursor: default; }
+  .map-stats svg { width: 18px; height: 18px; }
+  .map-pill { top: 12px; }
+}

@@ -201,7 +201,19 @@ function renderSplits(ok, d, t, r) {
       <td>${fmtTime(m * r)}</td>
       <td>${sp.speed ? `${fmtNum(3.6 / r, 1)} km/h` : fmtPace(r * sp.paceBase)}</td>
     </tr>`).join("");
+  updateSplitsMore(rows.length);
 }
+
+// Téléphone : 5 passages et l'arrivée, le reste derrière « Voir tout » (sinon le tableau repousse la suite de la page)
+function updateSplitsMore(n) {
+  const short = $("splitsWrap").classList.contains("is-short");
+  $("splitsMore").hidden = n <= 6;
+  $("splitsMore").textContent = short ? `Voir les ${n} temps de passage` : "Réduire le tableau";
+}
+$("splitsMore").addEventListener("click", () => {
+  $("splitsWrap").classList.toggle("is-short");
+  updateSplitsMore($("splits").querySelectorAll("tbody tr").length);
+});
 
 /* ---------- « Passage tous les … » ---------- */
 const stepLabel = (m) => (sport().distUnit === "m" ? `${m} m` : m < 1000 ? `${m} m` : `${fmtNum(m / 1000)} km`);

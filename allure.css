@@ -311,3 +311,22 @@ td.grade.down { color: #7dd3c0; }
 .tool-choice__item--main span { color: var(--on-accent); opacity: .8; }
 #calcSection, #routeSection { scroll-margin-top: 84px; }
 @media (max-width: 480px) { .tool-choice { grid-template-columns: 1fr; } }
+
+/* Tableau des passages raccourci sur téléphone */
+.splits__more { display: none; }
+@media (max-width: 900px) {
+  .table-wrap.is-short { max-height: none; overflow: visible; }
+  .table-wrap.is-short tbody tr:nth-child(n+6):not(.is-finish) { display: none; }
+  .splits__more:not([hidden]) { display: block; width: 100%; padding: 10px; border: 1px solid var(--line); border-radius: 12px; background: transparent; color: var(--pink); font: 600 .9rem var(--font-body, sans-serif); cursor: pointer; }
+}
+
+/* En-tête des outils plus bas : l'outil se voit dès l'arrivée sur la page */
+.tool-hero { padding: 104px 0 24px; }
+.tool-hero h1 { font-size: clamp(2rem, 5.5vw, 3.4rem); margin-bottom: .3em; }
+.tool-hero .eyebrow { margin-bottom: .4rem; }
+@media (max-width: 640px) {
+  .tool-hero { padding: 88px 0 16px; }
+  .tool-hero h1 { font-size: 1.9rem; }
+  .tool-hero p { font-size: .92rem; }
+  .tool-choice { margin-top: 18px; }
+}

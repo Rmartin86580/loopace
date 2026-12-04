@@ -216,6 +216,9 @@ function renderStats() {
   showAutoName();
   $("gain").textContent = elevation ? `${elevation.gain} m` : "—";
   $("loss").textContent = elevation ? `${elevation.loss} m` : "—";
+  // Bandeau sur la carte (téléphone) : on voit la distance sans quitter la carte
+  $("mapDist").textContent = `${fmtKm(totalDist)} km`;
+  $("mapGain").textContent = elevation ? `D+ ${elevation.gain} m` : "D+ —";
 }
 
 /* ---------- Type de parcours : course, vélo ou autre ---------- */
@@ -338,6 +341,10 @@ $("profile").addEventListener("pointerleave", profileLeave);
 /* ---------- Outils ---------- */
 function updateButtons() {
   const n = waypoints.length;
+  // Rien de tracé : on n'affiche pas les actions qui ne servent à rien
+  $("routeActions").hidden = n === 0;
+  $("mapStats").hidden = n === 0;
+  $("mapUndo").disabled = history.length === 0;
   $("undoBtn").disabled = history.length === 0;
   $("clearBtn").disabled = n === 0;
   $("loopBtn").disabled = n < 2;
@@ -347,6 +354,12 @@ function updateButtons() {
   $("videoBtn").disabled = n < 2;
   $("predictBtn").disabled = n < 2;
 }
+
+$("mapUndo").addEventListener("click", () => $("undoBtn").click());
+$("mapClear").addEventListener("click", () => $("clearBtn").click());
+$("savedJumpBtn").addEventListener("click", () => {
+  $("savedBlock").scrollIntoView({ block: "start", behavior: "smooth" });
+});
 
 $("undoBtn").addEventListener("click", () => {
   if (!history.length) return;
@@ -480,6 +493,7 @@ function writeSaved(list) {
 
 function renderSaved() {
   const list = readSaved();
+  $("savedCount").textContent = list.length ? `(${list.length})` : "";
   $("savedList").innerHTML = list.length
     ? list.map((r) => `<li>
         <button class="saved__item" data-load="${r.id}">
@@ -593,3 +607,12 @@ $("routeImportBtn").addEventListener("click", () => openImportDialog({
 setSport("run", false);
 renderSaved();
 update();
+
+// Ouvert depuis « Reprendre » sur l'accueil : parcours.html?route=… charge ce parcours enregistré
+(function openFromLink() {
+  const id = new URLSearchParams(location.search).get("route");
+  if (!id) return;
+  const btn = [...document.querySelectorAll("#savedList [data-load]")].find((b) => b.dataset.load === id);
+  if (btn) btn.click();
+  history.replaceState(null, "", location.pathname);
+})();

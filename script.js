@@ -194,6 +194,31 @@ const ROUTE_IMPORT_TEXT = {
   document.body.append(bar);
 })();
 
+// Accueil : « Reprendre » avec les derniers parcours et la séance enregistrés dans ce navigateur
+(function resume() {
+  const box = document.getElementById("resume");
+  if (!box) return;
+  const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const km = (m) => (m / 1000).toLocaleString("fr-FR", { maximumFractionDigits: 1 });
+  const items = [];
+  try {
+    const routes = JSON.parse(localStorage.getItem("rotiby-parcours")) || [];
+    routes.slice(0, 2).forEach((r) => {
+      const id = encodeURIComponent(r.id);
+      items.push(`<li><a class="h-resume__main" href="parcours.html?route=${id}"><strong>${esc(r.name)}</strong><span>${km(r.distance || 0)} km${r.gain != null ? ` · D+ ${r.gain} m` : ""}</span></a><a class="h-resume__go" href="allure.html?route=${id}#routeSection">Prédire mes temps →</a></li>`);
+    });
+    const seance = JSON.parse(localStorage.getItem("rotiby-seance"));
+    const text = (seance?.text || "").trim();
+    if (text && !text.startsWith("Warm up\n21 min @ 06:19-07:22")) { // pas l'exemple
+      const first = text.split("\n")[0].slice(0, 40);
+      items.push(`<li><a class="h-resume__main" href="seance.html"><strong>Ma séance</strong><span>${esc(first)}…</span></a><a class="h-resume__go" href="seance.html">Créer la boucle →</a></li>`);
+    }
+  } catch { /* rien d'enregistré ou stockage bloqué */ }
+  if (!items.length) return;
+  document.getElementById("resumeList").innerHTML = items.join("");
+  box.hidden = false;
+})();
+
 // Apparition des éléments au défilement
 const observer = new IntersectionObserver(
   (entries) => entries.forEach((e) => {

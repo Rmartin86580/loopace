@@ -27,7 +27,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Inter:wght@400;500;600&family=Exo+2:ital,wght@1,900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css?v=155">
-  <link rel="stylesheet" href="allure.css?v=140">
+  <link rel="stylesheet" href="allure.css?v=141">
   <!-- Thème couleurs du logo : supprimer cette ligne pour revenir au rose d'origine -->
   <link rel="stylesheet" href="theme-logo.css?v=142">
   <link rel="stylesheet" href="theme-light.css?v=143">
@@ -142,12 +142,13 @@
             </label>
           </div>
         </div>
-        <div class="table-wrap">
+        <div class="table-wrap is-short" id="splitsWrap">
           <table id="splits">
             <thead><tr><th>Distance</th><th>Temps</th><th>Allure</th></tr></thead>
             <tbody></tbody>
           </table>
         </div>
+        <button type="button" class="splits__more" id="splitsMore" hidden></button>
         <button class="btn splits__band" id="calcBandBtn" disabled>
           <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="url(#lpGrad)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="3"/><path d="M10 7h4M10 11h4M10 15h4"/></svg>
           Créer mon bracelet d'allure
@@ -277,10 +278,10 @@
     <span>© <span id="year"></span> Loopace · Tous droits réservés · Utilisation par des IA interdite · <a href="mentions-legales.html">Mentions légales</a> · Une idée, un bug&nbsp;? <a href="mailto:rotiby@outlook.fr">rotiby@outlook.fr</a></span>
   </footer>
 
-  <script src="script.js?v=155"></script>
+  <script src="script.js?v=156"></script>
   <script src="fit.js?v=150"></script>
   <script src="route-file.js?v=151"></script>
-  <script src="allure.js?v=153"></script>
+  <script src="allure.js?v=154"></script>
   <script src="band.js?v=130"></script>
 </body>
 </html>

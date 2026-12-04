@@ -171,3 +171,8 @@
 .se-export { display: grid; gap: 8px; justify-items: start; }
 .se-export .ico { width: 18px; height: 18px; }
 .se-result[hidden] { display: none; } /* caché tant qu'aucune boucle n'est tracée */
+
+/* Texte de la séance replié une fois lu */
+.se-textbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 12px 14px; border-radius: 14px; border: 1px dashed var(--line); font-size: .9rem; color: var(--muted); }
+.se-textbar[hidden], .se-text[hidden] { display: none; }
+.se-textbar .btn { padding: 8px 14px; font-size: .85rem; }
