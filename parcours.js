@@ -351,6 +351,7 @@ function updateButtons() {
   $("backBtn").disabled = n < 2;
   $("saveBtn").disabled = n < 2;
   $("gpxBtn").disabled = n < 2;
+  $("shareBtn").disabled = n < 2;
   $("videoBtn").disabled = n < 2;
   $("predictBtn").disabled = n < 2;
 }
@@ -614,5 +615,147 @@ update();
   if (!id) return;
   const btn = [...document.querySelectorAll("#savedList [data-load]")].find((b) => b.dataset.load === id);
   if (btn) btn.click();
-  history.replaceState(null, "", location.pathname);
+  window.history.replaceState(null, "", location.pathname);
+})();
+
+/* ---------- Partager par lien ----------
+   Le parcours tient dans le lien lui-même (après le #) : pas de serveur ni de compte, rien n'est stocké.
+   Contenu : sport, « suivre les routes », points de passage (et ceux en ligne droite), nom,
+   et pour un tracé importé, sa ligne simplifiée (300 points au plus) pour que le lien reste court. */
+const SHARE_SPORTS = ["run", "bike", "other"];
+
+function b64url(bytes) {
+  let bin = "";
+  bytes.forEach((b) => { bin += String.fromCharCode(b); });
+  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+function fromB64url(txt) {
+  const bin = atob(txt.replace(/-/g, "+").replace(/_/g, "/"));
+  return Uint8Array.from(bin, (c) => c.charCodeAt(0));
+}
+
+// Entiers en « varint » (7 bits par octet) ; les écarts négatifs en zigzag
+function putVarint(out, n) {
+  n = n < 0 ? -2 * n - 1 : 2 * n;
+  while (n >= 128) { out.push((n % 128) | 128); n = Math.floor(n / 128); }
+  out.push(n);
+}
+function putPoints(out, pts) {
+  putVarint(out, pts.length);
+  let lat = 0, lng = 0;
+  pts.forEach(([a, b]) => {
+    const la = Math.round(a * 1e5), lo = Math.round(b * 1e5);
+    putVarint(out, la - lat); putVarint(out, lo - lng);
+    lat = la; lng = lo;
+  });
+}
+function reader(bytes) {
+  let i = 0;
+  const varint = () => {
+    let n = 0, mul = 1, b;
+    do { b = bytes[i++]; if (b === undefined) throw new Error("lien incomplet"); n += (b & 127) * mul; mul *= 128; } while (b & 128);
+    return n % 2 ? -(n + 1) / 2 : n / 2;
+  };
+  const points = () => {
+    const n = varint();
+    if (n < 0 || n > 5000) throw new Error("lien illisible");
+    let lat = 0, lng = 0;
+    return Array.from({ length: n }, () => { lat += varint(); lng += varint(); return [lat / 1e5, lng / 1e5]; });
+  };
+  return { varint, points, byte: () => bytes[i++], rest: () => bytes.slice(i) };
+}
+
+// Ligne simplifiée (Douglas-Peucker), en resserrant jusqu'à 300 points au plus
+function simplifyLine(line, max = 300) {
+  if (line.length <= max) return line;
+  const keep = (tol) => {
+    const flags = new Array(line.length).fill(false);
+    flags[0] = flags[line.length - 1] = true;
+    const stack = [[0, line.length - 1]];
+    while (stack.length) {
+      const [a, b] = stack.pop();
+      const k = Math.cos((line[a][0] * Math.PI) / 180);
+      const ax = line[a][1] * k, ay = line[a][0], bx = line[b][1] * k, by = line[b][0];
+      const len = (bx - ax) ** 2 + (by - ay) ** 2 || 1e-12;
+      let best = -1, far = 0;
+      for (let i = a + 1; i < b; i++) {
+        const px = line[i][1] * k, py = line[i][0];
+        const t = Math.max(0, Math.min(1, ((px - ax) * (bx - ax) + (py - ay) * (by - ay)) / len));
+        const d = Math.hypot(px - (ax + t * (bx - ax)), py - (ay + t * (by - ay))) * 111320;
+        if (d > far) { far = d; best = i; }
+      }
+      if (best > 0 && far > tol) { flags[best] = true; stack.push([a, best], [best, b]); }
+    }
+    return line.filter((_, i) => flags[i]);
+  };
+  let tol = 3;
+  let out = keep(tol);
+  while (out.length > max) out = keep((tol *= 1.5));
+  return out;
+}
+
+function shareLink() {
+  const line = savedLine && savedLine.waypoints === waypoints ? simplifyLine(savedLine.line) : null;
+  const out = [1]; // version du format
+  out.push(SHARE_SPORTS.indexOf(sport) | ($("snap").checked ? 4 : 0) | (line ? 8 : 0));
+  putPoints(out, waypoints.map((p) => [p.lat, p.lng]));
+  // Points en ligne droite : un bit par point de passage
+  for (let i = 0; i < waypoints.length; i += 8) {
+    let byte = 0;
+    for (let j = 0; j < 8 && i + j < waypoints.length; j++) if (waypoints[i + j].straight) byte |= 1 << j;
+    out.push(byte);
+  }
+  if (line) putPoints(out, line);
+  new TextEncoder().encode(routeName().slice(0, 60)).forEach((b) => out.push(b));
+  return `${location.origin}${location.pathname}#p=${b64url(out)}`;
+}
+
+$("shareBtn").addEventListener("click", async () => {
+  if (waypoints.length < 2) return;
+  const url = shareLink();
+  const title = routeName();
+  // Téléphone : menu de partage (WhatsApp, SMS…) ; ordinateur : lien copié
+  if (navigator.share && matchMedia("(pointer: coarse)").matches) {
+    try {
+      await navigator.share({ title: `${title} — Loopace`, text: `Mon parcours « ${title} » sur Loopace`, url });
+      return;
+    } catch (e) {
+      if (e.name === "AbortError") return; // partage annulé
+    }
+  }
+  try {
+    await navigator.clipboard.writeText(url);
+    toast("Lien copié : colle-le dans un message pour partager ton parcours.");
+  } catch {
+    window.prompt("Copie ce lien pour partager ton parcours :", url);
+  }
+});
+
+// Ouverture d'un lien partagé : parcours.html#p=…
+(function openShared() {
+  const m = location.hash.match(/^#p=([A-Za-z0-9_-]+)/);
+  if (!m) return;
+  window.history.replaceState(null, "", location.pathname); // le lien a servi : les modifications ne le changent plus
+  try {
+    const r = reader(fromB64url(m[1]));
+    if (r.byte() !== 1) throw new Error("version inconnue");
+    const flags = r.byte();
+    const pts = r.points();
+    if (pts.length < 2) throw new Error("pas de tracé");
+    const bits = [];
+    for (let i = 0; i < pts.length; i += 8) bits.push(r.byte());
+    const wps = pts.map(([lat, lng], i) => ({ lat, lng, ...(i && (bits[i >> 3] >> (i % 8)) & 1 ? { straight: true } : {}) }));
+    const line = flags & 8 ? r.points() : null;
+    const name = new TextDecoder().decode(r.rest()).trim();
+    $("snap").checked = !!(flags & 4);
+    setSport(SHARE_SPORTS[flags & 3] || "run", false);
+    $("routeName").value = name;
+    currentId = null; // pas encore dans « Mes parcours »
+    savedLine = line && line.length > 1 ? { waypoints: wps, line } : null;
+    commit(wps);
+    map.fitBounds(L.latLngBounds(line || wps), { padding: [40, 40] });
+    toast(`Parcours partagé${name ? ` « ${name} »` : ""} : enregistre-le dans tes parcours pour le garder.`);
+  } catch {
+    toast("Ce lien de parcours est incomplet ou abîmé : demande-le à nouveau.");
+  }
 })();

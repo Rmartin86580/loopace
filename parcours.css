@@ -570,3 +570,7 @@
   .map-stats svg { width: 18px; height: 18px; }
   .map-pill { top: 12px; }
 }
+
+/* Partager : bouton sur toute la largeur, sous « Enregistrer » et « GPX » */
+.save__actions .save__share { grid-column: 1 / -1; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.save__share svg { width: 18px; height: 18px; }

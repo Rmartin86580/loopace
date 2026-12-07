@@ -28,7 +28,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Inter:wght@400;500;600&family=Exo+2:ital,wght@1,900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
   <link rel="stylesheet" href="styles.css?v=155">
-  <link rel="stylesheet" href="parcours.css?v=132">
+  <link rel="stylesheet" href="parcours.css?v=133">
   <!-- Thème couleurs du logo : supprimer cette ligne pour revenir au rose d'origine -->
   <link rel="stylesheet" href="theme-logo.css?v=142">
   <link rel="stylesheet" href="theme-light.css?v=143">
@@ -137,6 +137,10 @@
         <div class="save__actions">
           <button class="btn" id="saveBtn" disabled>Enregistrer dans mes parcours</button>
           <button class="btn btn--ghost" id="gpxBtn" disabled>Télécharger le GPX</button>
+          <button class="btn btn--ghost save__share" id="shareBtn" disabled>
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="url(#lpGrad)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>
+            Partager le parcours
+          </button>
         </div>
       </div>
       <button class="btn btn--ghost video-btn" id="predictBtn" disabled>
@@ -354,7 +358,7 @@
   <script src="script.js?v=156"></script>
   <script src="fit.js?v=150"></script>
   <script src="route-file.js?v=151"></script>
-  <script src="parcours.js?v=154"></script>
+  <script src="parcours.js?v=156"></script>
   <script src="video.js?v=130"></script>
 </body>
 </html>
