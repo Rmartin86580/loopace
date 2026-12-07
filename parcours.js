@@ -706,18 +706,26 @@ function shareLink() {
     out.push(byte);
   }
   if (line) putPoints(out, line);
-  new TextEncoder().encode(routeName().slice(0, 60)).forEach((b) => out.push(b));
-  return `${location.origin}${location.pathname}#p=${b64url(out)}`;
+  // Nom tapé seulement : sans nom, celui qui ouvre le lien a le nom automatique (ville · km · date)
+  const typed = $("routeName").value.trim();
+  new TextEncoder().encode(typed.slice(0, 60)).forEach((b) => out.push(b));
+  const readable = typed || [startPlace, `${fmtKm(totalDist, 1)} km`].filter(Boolean).join(" ");
+  // Lien court et lisible : …/loopace/p/#poitiers-3-2-km.DONNÉES (le nom n'est là que pour la lecture)
+  const slug = readable.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40).replace(/-$/, "");
+  const base = location.pathname.replace(/[^/]*$/, "");
+  return `${location.origin}${base}p/#${slug ? `${slug}.` : ""}${b64url(out)}`;
 }
 
 $("shareBtn").addEventListener("click", async () => {
   if (waypoints.length < 2) return;
   const url = shareLink();
   const title = routeName();
+  const facts = [`${fmtKm(totalDist, 1)} km`, elevation ? `D+ ${elevation.gain} m` : ""].filter(Boolean).join(" · ");
   // Téléphone : menu de partage (WhatsApp, SMS…) ; ordinateur : lien copié
   if (navigator.share && matchMedia("(pointer: coarse)").matches) {
     try {
-      await navigator.share({ title: `${title} — Loopace`, text: `Mon parcours « ${title} » sur Loopace`, url });
+      await navigator.share({ title: `${title} — Loopace`, text: `🏃 ${title} (${facts}) : ouvre le tracé sur Loopace`, url });
       return;
     } catch (e) {
       if (e.name === "AbortError") return; // partage annulé
