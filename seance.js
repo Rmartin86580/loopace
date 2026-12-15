@@ -21,6 +21,19 @@ const SPORTS = {
 };
 let sport = "run";
 const isBike = () => sport !== "run";
+// Options de la boucle (bloc « Options ») : forme, terrain, direction, périmètre
+const opts = { shape: "any", terrain: "auto", dir: "", radius: "" };
+// Profil BRouter selon le terrain voulu (à défaut : celui du sport)
+const TERRAIN_PROFILES = {
+  run: { roads: "trekking", trails: "hiking-mountain" },
+  road: { trails: "gravel" },
+  mtb: { roads: "fastbike-lowtraffic" },
+  gravel: { roads: "fastbike-lowtraffic", trails: "mtb" },
+};
+const profileFor = () => TERRAIN_PROFILES[sport][opts.terrain] || SPORTS[sport].brouter;
+// Tronçon « non goudronné » : surface indiquée, sinon type de voie (chemin, sentier)
+const SOFT_SURFACE = /^(unpaved|gravel|fine_gravel|dirt|ground|earth|grass|sand|mud|compacted|pebblestone|woodchips|dirt\/sand)$/;
+const SOFT_WAY = /^(track|path|bridleway)$/;
 // Routes à éviter pour courir : autoroutes, voies rapides, nationales et routes principales
 const BIG_ROADS = /^(motorway|trunk|primary)(_link)?$/;
 const SEARCH_URL = "https://photon.komoot.io/api/";
@@ -1275,7 +1288,7 @@ async function routeThrough(points) {
 // BRouter donne, pour chaque tronçon, ses tags OpenStreetMap : on mesure la part sur une grande route
 async function routeBrouter(points) {
   const lonlats = points.map((p) => `${p.lng.toFixed(6)},${p.lat.toFixed(6)}`).join("|");
-  const res = await fetch(`${BROUTER}?lonlats=${lonlats}&profile=${SPORTS[sport].brouter}&alternativeidx=0&format=geojson`, { signal: AbortSignal.timeout(15000) });
+  const res = await fetch(`${BROUTER}?lonlats=${lonlats}&profile=${profileFor()}&alternativeidx=0&format=geojson`, { signal: AbortSignal.timeout(15000) });
   if (!res.ok) throw new Error(`BRouter ${res.status}`);
   const f = (await res.json()).features[0];
   const msgs = f.properties.messages || [];
@@ -1283,12 +1296,15 @@ async function routeBrouter(points) {
   const iTags = head.indexOf("WayTags");
   const iDist = head.indexOf("Distance");
   let big = 0;
+  let soft = 0;
   let total = 0;
   const refs = new Set();
   for (const m of msgs.slice(1)) {
     const d = Number(m[iDist]) || 0;
     const tags = String(m[iTags] || "");
     total += d;
+    const surface = (tags.match(/\bsurface=([\w/]+)/) || [])[1];
+    if (surface ? SOFT_SURFACE.test(surface) : SOFT_WAY.test((tags.match(/\bhighway=(\w+)/) || [])[1] || "")) soft += d;
     if (BIG_ROADS.test((tags.match(/\bhighway=(\w+)/) || [])[1] || "")) {
       big += d;
       const ref = (tags.match(/\bref=(\S+)/) || [])[1];
@@ -1297,7 +1313,7 @@ async function routeBrouter(points) {
   }
   const line = removeSpurs(f.geometry.coordinates.map(([lng, lat]) => [lat, lng]));
   const cum = cumDist(line);
-  return { line, distance: cum[cum.length - 1], reused: reusedShare(line), bigRoad: total ? big / total : 0, bigMeters: Math.round(big), bigRefs: [...refs] };
+  return { line, distance: cum[cum.length - 1], reused: reusedShare(line), bigRoad: total ? big / total : 0, bigMeters: Math.round(big), bigRefs: [...refs], soft: total ? soft / total : null };
 }
 
 async function routeOsrm(points) {
@@ -1326,6 +1342,100 @@ $("sportSeg").addEventListener("click", (e) => {
   save();
 });
 
+// Forme réellement utilisée pour la boucle en cours ; avec « Toutes », elle change à chaque clic
+const ANY_ORDER = ["loop", "lolli", "out"];
+let curShape = "loop";
+let anyIndex = 0;
+
+// Périmètre voulu en mètres (0 = sans limite)
+function limitMeters() {
+  const m = Number(String(opts.radius).replace(",", ".")) * 1000;
+  return m >= 300 ? m : 0;
+}
+
+// Points de passage pour une longueur « à vol d'oiseau » donnée, dans la direction `bearing`
+function shapePoints(length, bearing, limit) {
+  if (curShape === "out") {
+    // Aller-retour : un seul point d'arrivée, on revient par le même chemin
+    return [start, destination(start, limit ? Math.min(length, limit * 0.95) : length, bearing)];
+  }
+  if (curShape === "lolli") {
+    // Aller, boucle, retour : un chemin d'accès (20 % de la longueur), une boucle au bout (60 %), retour par le même chemin
+    const stem = length * 0.2;
+    const radius = (length * 0.6) / (2 * Math.PI);
+    const end = destination(start, stem, bearing);
+    const center = destination(end, radius, bearing);
+    return [start, end, ...[-90, 0, 90].map((a) => destination(center, radius, bearing + a)), end];
+  }
+  // Un cercle passant par le départ s'éloigne de `length / π` au maximum ; si c'est plus que le périmètre,
+  // on tourne autour du départ sur un arc : les points restent à `rho` du départ
+  if (limit && length / Math.PI > limit * 0.9) {
+    const rho = Math.min(limit * 0.85, length / (2 + Math.PI));
+    const arc = Math.min(Math.max(length / rho - 2, 0.6), 2 * Math.PI * 0.92) * (180 / Math.PI);
+    return [start, ...[0, 1, 2, 3].map((i) => destination(start, rho, bearing - arc / 2 + (arc * i) / 3)), start];
+  }
+  const radius = length / (2 * Math.PI);
+  const center = destination(start, radius, bearing);
+  return [start, ...[-90, 0, 90].map((a) => destination(center, radius, bearing + a)), start];
+}
+
+// Itinéraire par ces points ; en aller-retour, on ajoute le trajet du retour
+async function routeShape(pts) {
+  let r;
+  if (curShape === "lolli") {
+    // Deux itinéraires : le chemin d'accès (départ → début de boucle), puis la boucle ; le retour reprend l'accès à l'envers
+    const stem = await routeThrough(pts.slice(0, 2));
+    const lp = await routeThrough(pts.slice(1));
+    const dist = stem.distance * 2 + lp.distance;
+    const mix = (a, b) => (a == null || b == null ? null : (a * 2 * stem.distance + b * lp.distance) / dist);
+    r = {
+      line: [...stem.line, ...lp.line.slice(1), ...stem.line.slice(0, -1).reverse()],
+      distance: dist,
+      reused: lp.reused, // l'accès repris au retour est voulu : seule la boucle compte
+      bigRoad: mix(stem.bigRoad, lp.bigRoad),
+      bigMeters: stem.bigMeters != null && lp.bigMeters != null ? stem.bigMeters * 2 + lp.bigMeters : undefined,
+      bigRefs: [...new Set([...(stem.bigRefs || []), ...(lp.bigRefs || [])])],
+      soft: mix(stem.soft, lp.soft),
+    };
+    const s = [start.lat, start.lng];
+    return { ...r, bigRoad: r.bigRoad ?? lp.bigRoad, maxDist: r.line.reduce((m, p) => Math.max(m, haversine(s, p)), 0) };
+  }
+  r = await routeThrough(pts);
+  let res = r;
+  if (curShape === "out") {
+    const line = [...r.line, ...r.line.slice(0, -1).reverse()];
+    res = { ...r, line, distance: r.distance * 2, reused: 0, bigMeters: r.bigMeters != null ? r.bigMeters * 2 : undefined };
+  }
+  const s = [start.lat, start.lng];
+  return { ...res, maxDist: res.line.reduce((m, p) => Math.max(m, haversine(s, p)), 0) };
+}
+
+/* ---------- Bloc « Options » ---------- */
+const OPT_VALUES = { shape: ["any", "loop", "out", "lolli"], terrain: ["auto", "roads", "trails"] };
+const OPT_DEFAULTS = { shape: "any", terrain: "auto", dir: "", radius: "" };
+function showOpts() {
+  document.querySelectorAll("#loopOpts [data-opt]").forEach((b) => b.setAttribute("aria-pressed", String(opts[b.dataset.opt] === b.dataset.val)));
+  $("loopDir").value = opts.dir;
+  if (document.activeElement !== $("loopRadius")) $("loopRadius").value = opts.radius;
+  const n = Object.keys(OPT_DEFAULTS).filter((k) => String(opts[k]).trim() !== OPT_DEFAULTS[k]).length;
+  $("optsCount").hidden = n === 0;
+  $("optsCount").textContent = `${n} active${n > 1 ? "s" : ""}`;
+}
+function optionChanged() {
+  showOpts();
+  save();
+  updateLoopButton();
+  if (loop) status("Options changées : clique sur « Une autre boucle » pour les appliquer.");
+}
+$("loopOpts").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-opt]");
+  if (!b) return;
+  opts[b.dataset.opt] = b.dataset.val;
+  optionChanged();
+});
+$("loopDir").addEventListener("change", () => { opts.dir = $("loopDir").value; optionChanged(); });
+$("loopRadius").addEventListener("input", () => { opts.radius = $("loopRadius").value; optionChanged(); });
+
 let busy = false;
 async function makeLoop() {
   if (busy || !start) return;
@@ -1334,32 +1444,38 @@ async function makeLoop() {
   busy = true;
   $("loopBtn").disabled = true;
   status("Recherche d'une boucle…");
-  // Note d'une boucle : écart à la distance visée + pénalités pour les rues reprises (au-delà de 3 %)
-  // et surtout pour les grandes routes (nationales, voies rapides…)
-  const score = (r) => Math.abs(r.distance / target - 1) + 3 * Math.max(0, r.reused - 0.03) + 6 * (r.bigRoad || 0);
+  curShape = opts.shape === "any" ? ANY_ORDER[anyIndex++ % ANY_ORDER.length] : opts.shape;
+  const limit = limitMeters(); // périmètre : 0 = sans limite
+  // Note d'une boucle : écart à la distance visée + pénalités pour les rues reprises (au-delà de 3 %),
+  // surtout pour les grandes routes (nationales, voies rapides…), la sortie du périmètre et le terrain voulu
+  const score = (r) => Math.abs(r.distance / target - 1)
+    + 3 * Math.max(0, r.reused - 0.03)
+    + 6 * (r.bigRoad || 0)
+    + (limit ? 4 * Math.max(0, r.maxDist / limit - 1) : 0)
+    + (r.soft == null ? 0 : opts.terrain === "roads" ? 2 * r.soft : opts.terrain === "trails" ? 1.5 * (1 - r.soft) : 0);
   let best = null;
   let calls = 0;
   try {
-    // Jusqu'à 3 directions (une nouvelle à chaque clic) ; on garde la meilleure
-    const first = Math.random() * 360;
+    // Jusqu'à 4 directions (une nouvelle à chaque clic) ; on garde la meilleure
+    const first = opts.dir === "" ? Math.random() * 360 : Number(opts.dir) + (Math.random() - 0.5) * 50;
+    const turns = opts.dir === "" ? [0, 90, 180, 270] : [0, 35, -35, 70]; // direction choisie : on ne s'en écarte que peu
     for (let k = 0; k < 4 && calls < 12; k++) {
-      const bearing = first + k * 90;
-      let radius = target / (2 * Math.PI) / 1.3; // les chemins font ≈ 30 % de plus qu'un cercle parfait
+      const bearing = first + turns[k];
+      let length = (curShape === "out" ? target / 2 : target) / 1.3; // les chemins font ≈ 30 % de plus qu'à vol d'oiseau
       for (let i = 0; i < 4 && calls < 12; i++) {
-        const center = destination(start, radius, bearing);
-        const pts = [-90, 0, 90].map((a) => destination(center, radius, bearing + a));
-        const r = await routeThrough([start, ...pts, start]);
-        calls++;
-        if (!best || score(r) < score(best)) best = { ...r, waypoints: [start, ...pts, start] };
+        const pts = shapePoints(length, bearing, limit);
+        const r = await routeShape(pts);
+        calls += curShape === "lolli" ? 2 : 1;
+        if (!best || score(r) < score(best)) best = { ...r, waypoints: curShape === "loop" ? pts : [...pts, start] };
         const err = r.distance / target;
         if (Math.abs(err - 1) < 0.04) break;
-        radius /= err;
+        length /= err;
       }
-      // Bonne distance et presque pas de rue reprise : inutile d'essayer d'autres directions
-      if (Math.abs(best.distance / target - 1) < 0.04 && best.reused < 0.05 && !(best.bigRoad > 0.01)) break;
-      status(best.bigRoad > 0.01 ? "Recherche d'une boucle sans grande route…" : "Recherche d'une boucle sans aller-retour…");
+      // Bonne distance, presque pas de rue reprise, dans le périmètre : inutile d'essayer d'autres directions
+      if (Math.abs(best.distance / target - 1) < 0.04 && best.reused < 0.05 && !(best.bigRoad > 0.01) && !(limit && best.maxDist > limit * 1.05)) break;
+      status(best.bigRoad > 0.01 ? "Recherche d'une boucle sans grande route…" : limit && best.maxDist > limit * 1.05 ? "Recherche d'une boucle dans le périmètre…" : "Recherche d'une boucle sans aller-retour…");
     }
-    loop = { ...best, profile: null, gain: null, loss: null };
+    loop = { ...best, limit, shape: curShape, profile: null, gain: null, loss: null };
     drawLoop(true);
     status("");
     loadElevation();
@@ -1443,6 +1559,17 @@ function renderLoopStats() {
   if (loop.bigRoad > 0.005) {
     const where = loop.bigRefs?.length ? ` (${loop.bigRefs.slice(0, 3).join(", ")})` : "";
     $("loopNote").textContent += ` ⚠️ ${fmtNum(loop.bigMeters / 1000, 1)} km sur une grande route${where} : clique sur « Une autre boucle » pour l'éviter.`;
+  }
+  if (opts.shape === "any") $("loopNote").textContent += ` Forme proposée : ${{ loop: "boucle", lolli: "aller + boucle + retour", out: "aller-retour" }[loop.shape]}. Clique sur « Une autre boucle » pour voir une autre forme.`;
+  if (loop.shape === "out") $("loopNote").textContent += " Aller-retour : tu reviens par le même chemin.";
+  if (loop.shape === "lolli") $("loopNote").textContent += " Tu pars par un chemin d'accès, tu fais la boucle, puis tu reviens par le même chemin.";
+  if (loop.limit) {
+    $("loopNote").textContent += loop.maxDist > loop.limit * 1.05
+      ? ` ⚠️ Cette boucle s'éloigne jusqu'à ${fmtNum(loop.maxDist / 1000, 1)} km du départ (limite ${fmtNum(loop.limit / 1000, 1)} km) : la carte ne permet pas de faire mieux pour cette longueur.`
+      : ` Elle reste à moins de ${fmtNum(loop.limit / 1000, 1)} km du départ.`;
+  }
+  if (opts.terrain !== "auto" && loop.soft != null) {
+    $("loopNote").textContent += ` ${Math.round(loop.soft * 100)} % du parcours est sur chemin non goudronné.`;
   }
   if (!$("loopName").value) $("loopName").value = `Séance ${workout?.sec ? fmtDuration(workout.sec) : ""} · ${fmtNum(loop.distance / 1000, 1)} km`.replace("  ", " ");
 }
@@ -1554,7 +1681,7 @@ $("gpxLoopBtn").addEventListener("click", () => {
 /* ---------- Mémorise la séance et le départ (dans ce navigateur) ---------- */
 function save() {
   try {
-    localStorage.setItem(STORE_KEY, JSON.stringify({ text: $("workoutText").value, start, sport, vma: $("vma")?.value, app: $("appSelect")?.value, loopKm: loopKmTouched ? $("loopKm").value : "" }));
+    localStorage.setItem(STORE_KEY, JSON.stringify({ text: $("workoutText").value, start, sport, vma: $("vma")?.value, app: $("appSelect")?.value, loopKm: loopKmTouched ? $("loopKm").value : "", opts }));
   } catch { /* stockage indisponible */ }
 }
 (function load() {
@@ -1569,6 +1696,15 @@ function save() {
     $("loopKm").value = saved.loopKm;
     loopKmTouched = true;
   }
+  const o = saved?.opts;
+  if (o) {
+    if (OPT_VALUES.shape.includes(o.shape)) opts.shape = o.shape;
+    if (OPT_VALUES.terrain.includes(o.terrain)) opts.terrain = o.terrain;
+    if (/^(0|45|90|135|180|225|270|315)$/.test(String(o.dir))) opts.dir = String(o.dir);
+    if (typeof o.radius === "string" && o.radius.length < 8) opts.radius = o.radius;
+  }
+  showOpts();
+  if ($("optsCount") && !$("optsCount").hidden) $("loopOpts").open = true;
   readWorkout();
   foldText(true);
   if (saved?.start) setStart(saved.start, true);

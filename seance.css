@@ -106,6 +106,20 @@
 .se-save .btn--ghost { border: 1px solid var(--line); }
 .se-loop .btn:disabled { opacity: .45; cursor: not-allowed; }
 #loopHelp:empty { display: none; }
+
+.se-opts { border: 1px solid var(--line); border-radius: 14px; background: var(--black); }
+.se-opts > summary { cursor: pointer; padding: 12px 14px; font-size: .88rem; font-weight: 600; color: var(--muted); list-style-position: inside; }
+.se-opts[open] > summary { color: var(--text); }
+.se-opts__count { margin-left: 6px; padding: 2px 8px; border-radius: 999px; background: rgba(var(--accent-rgb), .15); color: var(--text); font-size: .75rem; }
+.se-opts__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; padding: 0 14px 12px; }
+.se-opt { display: grid; gap: 6px; align-content: start; }
+.se-opt > span, .se-opt > label { font-size: .78rem; color: var(--muted); font-weight: 600; }
+.se-opt .seg { flex-wrap: wrap; max-width: 100%; }
+.se-opt select, .se-opt .field__input input { width: 100%; min-width: 0; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--black-3, var(--black)); color: var(--text); font: 500 .92rem var(--font-body); }
+.se-opt .field__input { display: flex; align-items: center; gap: 8px; }
+.se-opt .field__input input { border: 1px solid var(--line); }
+.se-opt .field__input em { white-space: nowrap; font-size: .8rem; }
+.se-opts > .card__hint { padding: 0 14px 14px; font-size: .8rem; }
 .se-status { margin: 0; padding: 10px 14px; border-radius: 12px; background: rgba(var(--accent-rgb), .08); font-size: .88rem; }
 .se-status.is-error { background: rgba(255, 90, 90, .1); color: #ff8a8a; }
 

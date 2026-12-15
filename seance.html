@@ -29,7 +29,7 @@
   <link rel="stylesheet" href="styles.css?v=155">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
   <link rel="stylesheet" href="allure.css?v=141">
-  <link rel="stylesheet" href="seance.css?v=161">
+  <link rel="stylesheet" href="seance.css?v=162">
   <!-- Thème couleurs du logo : supprimer cette ligne pour revenir au rose d'origine -->
   <link rel="stylesheet" href="theme-logo.css?v=142">
   <link rel="stylesheet" href="theme-light.css?v=143">
@@ -168,6 +168,47 @@
           </div>
           <button type="button" class="btn" id="loopBtn" disabled>Créer ma boucle</button>
         </div>
+        <details class="se-opts" id="loopOpts">
+          <summary>Options de la boucle <span class="se-opts__count" id="optsCount" hidden></span></summary>
+          <div class="se-opts__grid">
+            <div class="se-opt">
+              <span>Forme</span>
+              <div class="seg seg--small" id="shapeSeg" role="group" aria-label="Forme du parcours">
+                <button type="button" data-opt="shape" data-val="any" aria-pressed="true">Toutes</button>
+                <button type="button" data-opt="shape" data-val="loop" aria-pressed="false">Boucle</button>
+                <button type="button" data-opt="shape" data-val="out" aria-pressed="false">Aller-retour</button>
+                <button type="button" data-opt="shape" data-val="lolli" aria-pressed="false">Aller + boucle + retour</button>
+              </div>
+            </div>
+            <div class="se-opt">
+              <span>Terrain</span>
+              <div class="seg seg--small" id="terrainSeg" role="group" aria-label="Type de terrain">
+                <button type="button" data-opt="terrain" data-val="auto" aria-pressed="true">Mixte</button>
+                <button type="button" data-opt="terrain" data-val="roads" aria-pressed="false">Routes</button>
+                <button type="button" data-opt="terrain" data-val="trails" aria-pressed="false">Chemins</button>
+              </div>
+            </div>
+            <div class="se-opt">
+              <label for="loopDir">Direction</label>
+              <select id="loopDir">
+                <option value="">Au hasard</option>
+                <option value="0">Vers le nord</option>
+                <option value="45">Vers le nord-est</option>
+                <option value="90">Vers l'est</option>
+                <option value="135">Vers le sud-est</option>
+                <option value="180">Vers le sud</option>
+                <option value="225">Vers le sud-ouest</option>
+                <option value="270">Vers l'ouest</option>
+                <option value="315">Vers le nord-ouest</option>
+              </select>
+            </div>
+            <div class="se-opt">
+              <label for="loopRadius">Rester à moins de</label>
+              <div class="field__input"><input id="loopRadius" type="text" inputmode="decimal" autocomplete="off" placeholder="sans limite"><em>km du départ</em></div>
+            </div>
+          </div>
+          <p class="card__hint">Toutes : à chaque clic sur « Une autre boucle », je te propose une autre forme. Aller-retour : tu reviens par le même chemin. Aller + boucle + retour : un chemin d'accès, une boucle au bout, puis retour par l'accès. Terrain et périmètre sont respectés au mieux : si la carte ne permet pas de tout respecter, je te le dis.</p>
+        </details>
         <p class="card__hint" id="loopHelp"></p>
         <p class="se-status" id="loopStatus" role="status" hidden></p>
 
@@ -196,6 +237,6 @@
   <script src="script.js?v=156"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
   <script src="fit.js?v=150"></script>
-  <script src="seance.js?v=163"></script>
+  <script src="seance.js?v=167"></script>
 </body>
 </html>

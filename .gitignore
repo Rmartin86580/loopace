@@ -6,3 +6,7 @@ Desktop.ini
 .DS_Store
 # Propositions de page d accueil (temporaires)
 _accueil-*.html
+
+# Memo pour Claude (contient le mot de passe triathlon)
+CLAUDE.md
+_transfert-claude/
