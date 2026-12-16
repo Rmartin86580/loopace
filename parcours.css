@@ -212,6 +212,8 @@
 }
 .map-pill[hidden] { display: none; }
 .map-pill--busy { top: auto; bottom: 24px; }
+.map-pill.map-pill--busy { top: auto; padding: 5px 12px; font-size: .72rem; gap: 7px; bottom: 14px; } /* top: auto aussi sur téléphone, sinon le message s'étire */
+.map-pill--busy .spinner { width: 12px; height: 12px; border-width: 2px; }
 .spinner {
   width: 14px; height: 14px;
   border-radius: 50%;
@@ -231,6 +233,9 @@
   cursor: grab;
 }
 .wp--start { background: var(--grad); border: 2px solid #fff; }
+.wp--both { display: flex; align-items: center; justify-content: center; gap: 1px; border: 2px solid #fff; width: 34px; height: 22px; border-radius: 16px; box-shadow: 0 2px 8px rgba(0, 0, 0, .5); }
+.wp--both b { font: 800 .62rem/1 var(--font-display); }
+.wp--both u { text-decoration: none; font: 600 .62rem/1 var(--font-display); opacity: .6; }
 .wp--end { background: #fff; border: 2px solid var(--pink); color: var(--pink); }
 .wp--via { background: var(--black); border: 3px solid var(--pink); }
 .wp--straight { border-radius: 3px; transform: rotate(45deg) scale(.9); } /* point en ligne droite : losange */

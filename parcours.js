@@ -130,13 +130,15 @@ async function update() {
   const useSaved = savedLine && savedLine.waypoints === waypoints;
   if (!useSaved) savedLine = null;
   const needsRouting = !useSaved && waypoints.slice(1).some((p) => !p.straight) && $("snap").checked;
+  clearTimeout(window.__busyT);
   $("mapBusy").hidden = !needsRouting;
   const segs = [];
   for (let i = 0; !useSaved && i < waypoints.length - 1; i++) {
     segs.push(await getSegment(waypoints[i], waypoints[i + 1]));
     if (v !== version) return;
   }
-  $("mapBusy").hidden = true;
+  /* le message reste affiché 3 s pour qu'on puisse le lire */
+  if (!$("mapBusy").hidden) window.__busyT = setTimeout(() => { $("mapBusy").hidden = true; }, 3000);
 
   route = useSaved ? savedLine.line : segs.flatMap((s, i) => (i === 0 ? s : s.slice(1)));
   routeLine.setLatLngs(route);
@@ -152,8 +154,14 @@ async function update() {
 }
 
 /* ---------- Marqueurs ---------- */
+function isClosedLoop() {
+  const n = waypoints.length;
+  return n > 2 && map.distance([waypoints[0].lat, waypoints[0].lng], [waypoints[n - 1].lat, waypoints[n - 1].lng]) < 2;
+}
+
 function waypointIcon(i) {
   const last = waypoints.length - 1;
+  if (isClosedLoop() && (i === 0 || i === last)) return L.divIcon({ className: "", html: `<div class="wp wp--start wp--both"><b>D</b><u>/</u><b>A</b></div>`, iconSize: [34, 22], iconAnchor: [17, 11] });
   if (i === 0) return L.divIcon({ className: "", html: `<div class="wp wp--start">D</div>`, iconSize: [30, 30], iconAnchor: [15, 15] });
   if (i === last) return L.divIcon({ className: "", html: `<div class="wp wp--end">A</div>`, iconSize: [30, 30], iconAnchor: [15, 15] });
   const straight = waypoints[i].straight ? " wp--straight" : "";
@@ -164,7 +172,7 @@ function renderMarkers() {
   markerLayer.clearLayers();
   waypoints.forEach((p, i) => {
     const m = L.marker(p, { icon: waypointIcon(i), draggable: true, autoPan: true, zIndexOffset: i === 0 ? 1000 : 0 });
-    const label = i === 0 ? "Départ" : i === waypoints.length - 1 ? "Arrivée" : `Point ${i}`;
+    const label = isClosedLoop() && (i === 0 || i === waypoints.length - 1) ? "Départ et arrivée" : i === 0 ? "Départ" : i === waypoints.length - 1 ? "Arrivée" : `Point ${i}`;
     m.bindTooltip(i > 0 && p.straight ? `${label} · ligne droite` : label, { direction: "top", offset: [0, -14] });
     m.on("dragend", () => {
       const next = waypoints.map((w) => ({ ...w }));
@@ -172,7 +180,11 @@ function renderMarkers() {
       next[i] = { ...next[i], lat, lng };
       commit(next);
     });
-    m.on("click", () => commit(waypoints.filter((_, j) => j !== i)));
+    m.on("click", () => {
+      if (i === 0 && waypoints.length >= 2 && !isClosedLoop()) return commit([...waypoints, { lat: waypoints[0].lat, lng: waypoints[0].lng }]);
+      if (i === 0 && isClosedLoop()) return commit(waypoints.slice(0, -1));
+      commit(waypoints.filter((_, j) => j !== i));
+    });
     // Clic droit sur un point : bascule entre « suit les chemins » et « ligne droite » pour y arriver
     m.on("contextmenu", (e) => {
       L.DomEvent.preventDefault(e.originalEvent);
