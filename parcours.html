@@ -28,7 +28,10 @@
   <link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Inter:wght@400;500;600&family=Exo+2:ital,wght@1,900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
   <link rel="stylesheet" href="styles.css?v=155">
-  <link rel="stylesheet" href="parcours.css?v=135">
+  <link rel="stylesheet" href="parcours.css?v=136">
+  <link rel="stylesheet" href="menu-variantes.css?v=1">
+  <link rel="stylesheet" href="bas-variantes.css?v=1">
+  <link rel="stylesheet" href="mobile-app.css?v=1">
   <!-- Thème couleurs du logo : supprimer cette ligne pour revenir au rose d'origine -->
   <link rel="stylesheet" href="theme-logo.css?v=142">
   <link rel="stylesheet" href="theme-light.css?v=143">
@@ -50,8 +53,13 @@
   </header>
 
   <main class="planner">
-    <aside class="planner__panel">
-      <div>
+    <aside class="planner__panel" id="planPanel" data-sheet="min">
+      <button type="button" class="sheet-handle" id="sheetHandle" aria-expanded="false" aria-controls="planPanel"><span></span><em id="sheetLabel">Options</em></button>
+      <div class="ptabs" role="tablist" aria-label="Panneau">
+        <button type="button" role="tab" data-ptab="trace" aria-selected="true">Tracé</button>
+        <button type="button" role="tab" data-ptab="saved" aria-selected="false">Mes parcours <span class="ptabs__n" id="savedCountTab"></span></button>
+      </div>
+      <div class="panel-intro" data-pane="trace">
         <p class="eyebrow">Parcours</p>
         <h1>Trace ta <span class="grad">course</span></h1>
         <p class="panel-hint">Clique sur la carte pour poser ton départ, puis tes points de passage.</p>
@@ -64,7 +72,7 @@
         </details>
       </div>
 
-      <div class="route-import">
+      <div class="route-import" data-pane="saved">
         <button type="button" class="btn btn--ghost route-import__btn" id="routeImportBtn">
           <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="url(#lpGrad)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>
           Importer un GPX
@@ -75,7 +83,7 @@
         </button>
       </div>
 
-      <div class="sport-pick">
+      <div class="sport-pick" data-pane="trace">
         <span>Parcours pour</span>
         <div class="seg seg--small" id="routeSport" role="group" aria-label="Type de parcours">
           <button type="button" data-rsport="run" aria-pressed="true"><svg class="ico ico--fill" viewBox="0 0 24 24" fill="url(#lpGrad)" stroke="url(#lpGrad)" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M13.49 5.48c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm-3.6 13.9 1-4.4 2.1 2v6h2v-7.5l-2.1-2 .6-3c1.3 1.5 3.3 2.5 5.5 2.5v-2c-1.9 0-3.5-1-4.3-2.4l-1-1.6c-.4-.6-1-1-1.7-1-.3 0-.5.1-.8.1l-5.2 2.2v4.7h2v-3.4l1.8-.7-1.6 8.1-4.9-1-.4 2 7 1.4z" stroke="none" transform="translate(2.5 0)"/><path d="M1 9.5h3M0 13.5h3" fill="none" opacity=".7"/></svg>Course</button>
@@ -83,7 +91,7 @@
           <button type="button" data-rsport="other" aria-pressed="false">Autre</button>
         </div>
       </div>
-      <div class="locate">
+      <div class="locate" data-pane="trace">
         <form class="search" id="searchForm" role="search">
           <input type="search" id="searchInput" placeholder="Ville, adresse, lieu…" aria-label="Rechercher un lieu">
           <button type="submit" aria-label="Rechercher">
@@ -95,7 +103,7 @@
         </button>
       </div>
 
-      <div class="stats-card">
+      <div class="stats-card" data-pane="trace">
         <div class="stats-card__main">
           <span>Distance</span>
           <strong><span id="distance">0,00</span><em>km</em></strong>
@@ -106,13 +114,13 @@
         </div>
       </div>
 
-      <label class="switch">
+      <label class="switch" data-pane="trace">
         <input type="checkbox" id="snap" checked>
         <span class="switch__track" aria-hidden="true"></span>
         Suivre les routes et chemins
       </label>
 
-      <div class="route-actions" id="routeActions" hidden>
+      <div class="route-actions" id="routeActions" data-pane="trace" hidden>
       <div class="tools">
         <button class="tool" id="undoBtn" disabled>
           <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="url(#lpGrad)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg>
@@ -167,7 +175,7 @@
 
 
 
-      <div class="saved" id="savedBlock">
+      <div class="saved" id="savedBlock" data-pane="saved">
         <h2>Mes parcours</h2>
         <ul id="savedList"></ul>
       </div>
@@ -241,7 +249,7 @@
       <div class="vm-settings" id="vmSetup">
         <div id="vmOptions" class="vm-options">
           <section class="vm-step">
-            <h3><span>1</span> Style</h3>
+            <h3>Style</h3>
             <div class="presets" role="group" aria-label="Style de la vidéo">
               <button type="button" class="preset" data-preset="classic">
                 <strong>Classique</strong><small>Équilibré, idéal pour commencer</small>
@@ -256,9 +264,43 @@
                 <strong>Vue du dessus</strong><small>Comme une carte</small>
               </button>
             </div>
+          </section>
 
-            <details class="vm-more">
-              <summary>Personnaliser</summary>
+          <details class="vm-more">
+            <summary>Personnaliser <em>titre, couleur, affichage</em></summary>
+            <div class="vm-group">
+              <h4>Titre</h4>
+            <input type="text" id="vmTitleInput" placeholder="Titre (facultatif)" maxlength="60" aria-label="Titre de la vidéo">
+            <input type="text" hidden name="subtitle" maxlength="80" placeholder="Sous-titre (ex : Club Tri · 12 octobre)" aria-label="Sous-titre">
+            <h4>Afficher sur la vidéo</h4>
+            <div class="toggles">
+              <label class="toggle" hidden><input type="checkbox" name="logo" checked><span></span> Logo</label>
+              <label class="toggle" hidden><input type="checkbox" name="title" checked><span></span> Titre</label>
+              <label class="toggle"><input type="checkbox" name="distance" checked><span></span> Distance</label>
+              <label class="toggle"><input type="checkbox" name="profile" checked><span></span> Graphique dénivelé</label>
+              <label class="toggle"><input type="checkbox" name="gain" checked><span></span> D+</label>
+              <label class="toggle" hidden><input type="checkbox" name="card" checked><span></span> Résumé final</label>
+            </div>
+          
+            </div>
+            <div class="vm-group">
+              <h4>Couleur</h4>
+            <div class="swatches" role="group" aria-label="Couleur du tracé">
+              <button type="button" data-color="#b7e532" style="--c:#b7e532" aria-label="Couleur Loopace"></button>
+              <button type="button" data-color="#a78bfa" style="--c:#a78bfa" aria-label="Violet"></button>
+              <button type="button" data-color="#38bdf8" style="--c:#38bdf8" aria-label="Bleu"></button>
+              <button type="button" data-color="#ff4d8f" style="--c:#ff4d8f" aria-label="Rose"></button>
+              <button type="button" data-color="#fb923c" style="--c:#fb923c" aria-label="Orange"></button>
+              <button type="button" data-color="#facc15" style="--c:#facc15" aria-label="Jaune"></button>
+              <button type="button" data-color="#ffffff" style="--c:#ffffff" aria-label="Blanc"></button>
+              <label class="swatch-custom" title="Autre couleur">
+                <input type="color" name="color" value="#b7e532" aria-label="Autre couleur">
+              </label>
+            </div>
+          
+            </div>
+            <div class="vm-group" hidden>
+              <h4>Caméra</h4>
               <label class="vm-range">
                 <span>Durée de la vidéo <output></output> <button type="button" class="link-btn" id="vmDurationAuto">auto</button></span>
                 <input type="range" name="duration" min="8" max="120" step="1" value="20">
@@ -283,38 +325,9 @@
                 <label class="toggle"><input type="checkbox" name="intro" checked><span></span> Vue d'ensemble au début</label>
                 <label class="toggle"><input type="checkbox" name="outro" checked><span></span> Vue d'ensemble à la fin</label>
               </div>
-            </details>
-          </section>
-
-          <section class="vm-step">
-            <h3><span>2</span> Textes</h3>
-            <input type="text" id="vmTitleInput" placeholder="Titre (ex : Sortie longue du dimanche)" maxlength="60" aria-label="Titre de la vidéo">
-            <input type="text" name="subtitle" maxlength="80" placeholder="Sous-titre (ex : Club Tri · 12 octobre)" aria-label="Sous-titre">
-            <div class="toggles">
-              <label class="toggle"><input type="checkbox" name="logo" checked><span></span> Logo</label>
-              <label class="toggle"><input type="checkbox" name="title" checked><span></span> Titre</label>
-              <label class="toggle"><input type="checkbox" name="distance" checked><span></span> Distance</label>
-              <label class="toggle"><input type="checkbox" name="profile" checked><span></span> Graphique dénivelé</label>
-              <label class="toggle"><input type="checkbox" name="gain" checked><span></span> D+</label>
-              <label class="toggle"><input type="checkbox" name="card" checked><span></span> Résumé final</label>
+            
             </div>
-          </section>
-
-          <section class="vm-step">
-            <h3><span>3</span> Couleur du tracé</h3>
-            <div class="swatches" role="group" aria-label="Couleur du tracé">
-              <button type="button" data-color="#b7e532" style="--c:#b7e532" aria-label="Couleur Loopace"></button>
-              <button type="button" data-color="#a78bfa" style="--c:#a78bfa" aria-label="Violet"></button>
-              <button type="button" data-color="#38bdf8" style="--c:#38bdf8" aria-label="Bleu"></button>
-              <button type="button" data-color="#ff4d8f" style="--c:#ff4d8f" aria-label="Rose"></button>
-              <button type="button" data-color="#fb923c" style="--c:#fb923c" aria-label="Orange"></button>
-              <button type="button" data-color="#facc15" style="--c:#facc15" aria-label="Jaune"></button>
-              <button type="button" data-color="#ffffff" style="--c:#ffffff" aria-label="Blanc"></button>
-              <label class="swatch-custom" title="Autre couleur">
-                <input type="color" name="color" value="#b7e532" aria-label="Autre couleur">
-              </label>
-            </div>
-          </section>
+          </details>
         </div>
 
         <div class="vm-cta">
@@ -358,7 +371,31 @@
   <script src="script.js?v=156"></script>
   <script src="fit.js?v=150"></script>
   <script src="route-file.js?v=151"></script>
-  <script src="parcours.js?v=158"></script>
-  <script src="video.js?v=130"></script>
+  <script src="parcours.js?v=159"></script>
+  <script src="video.js?v=131"></script>
+  <script>
+    /* Tiroir du téléphone : s'ouvre / se ferme, et propose d'enregistrer dès qu'un tracé existe */
+    (function () {
+      const panel = document.getElementById("planPanel"), h = document.getElementById("sheetHandle"), lab = document.getElementById("sheetLabel"), act = document.getElementById("routeActions");
+      const maj = () => { const ouvert = panel.dataset.sheet === "open"; h.setAttribute("aria-expanded", ouvert); h.classList.toggle("has-route", !!act && !act.hidden);
+        lab.textContent = ouvert ? "Replier" : (act && !act.hidden ? "Enregistrer et options" : "Options"); };
+      h.addEventListener("click", () => { panel.dataset.sheet = panel.dataset.sheet === "open" ? "min" : "open"; maj(); });
+      document.getElementById("savedJumpBtn").addEventListener("click", () => { panel.dataset.sheet = "open"; maj(); });
+      if (act) new MutationObserver(maj).observe(act, { attributes: true, attributeFilter: ["hidden"] });
+      maj();
+      /* Onglets du panneau (ordinateur) : Tracé / Mes parcours */
+      const onglet = (n) => { panel.dataset.tab = n; panel.querySelectorAll("[data-ptab]").forEach((b) => b.setAttribute("aria-selected", b.dataset.ptab === n)); };
+      panel.querySelectorAll("[data-ptab]").forEach((b) => b.addEventListener("click", () => onglet(b.dataset.ptab)));
+      onglet("trace");
+      const n = document.getElementById("savedCount"), n2 = document.getElementById("savedCountTab");
+      if (n && n2) { const copie = () => { n2.textContent = n.textContent.replace(/[()]/g, "").trim(); }; copie(); new MutationObserver(copie).observe(n, { childList: true, characterData: true, subtree: true }); }
+      document.getElementById("savedJumpBtn").addEventListener("click", () => onglet("saved"));
+      document.getElementById("savedList").addEventListener("click", () => setTimeout(() => onglet("trace"), 50));
+      document.getElementById("routeImportBtn").addEventListener("click", () => setTimeout(() => onglet("trace"), 400));
+    })();
+  </script>
+  <script src="menu-variantes.js?v=1"></script>
+  <script src="bas-variantes.js?v=1"></script>
+  <script src="mobile-app.js?v=1"></script>
 </body>
 </html>

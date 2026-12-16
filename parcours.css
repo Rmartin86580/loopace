@@ -212,8 +212,6 @@
 }
 .map-pill[hidden] { display: none; }
 .map-pill--busy { top: auto; bottom: 24px; }
-.map-pill.map-pill--busy { top: auto; padding: 5px 12px; font-size: .72rem; gap: 7px; bottom: 14px; } /* top: auto aussi sur téléphone, sinon le message s'étire */
-.map-pill--busy .spinner { width: 12px; height: 12px; border-width: 2px; }
 .spinner {
   width: 14px; height: 14px;
   border-radius: 50%;
@@ -233,9 +231,6 @@
   cursor: grab;
 }
 .wp--start { background: var(--grad); border: 2px solid #fff; }
-.wp--both { display: flex; align-items: center; justify-content: center; gap: 1px; border: 2px solid #fff; width: 34px; height: 22px; border-radius: 16px; box-shadow: 0 2px 8px rgba(0, 0, 0, .5); }
-.wp--both b { font: 800 .62rem/1 var(--font-display); }
-.wp--both u { text-decoration: none; font: 600 .62rem/1 var(--font-display); opacity: .6; }
 .wp--end { background: #fff; border: 2px solid var(--pink); color: var(--pink); }
 .wp--via { background: var(--black); border: 3px solid var(--pink); }
 .wp--straight { border-radius: 3px; transform: rotate(45deg) scale(.9); } /* point en ligne droite : losange */
@@ -579,3 +574,125 @@
 /* Partager : bouton sur toute la largeur, sous « Enregistrer » et « GPX » */
 .save__actions .save__share { grid-column: 1 / -1; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
 .save__share svg { width: 18px; height: 18px; }
+
+/* =========================================================
+   TÉLÉPHONE : carte plein écran + tiroir en bas (comme une appli)
+   ========================================================= */
+.sheet-handle { display: none; }
+@media (max-width: 860px) {
+  .planner { position: fixed; inset: var(--nav-h, 64px) 0 0 0; display: block; margin: 0; --sheet-min: 286px; }
+  .planner__map { position: absolute; inset: 0; height: auto; order: 0; }
+  .planner__map .leaflet-bottom { bottom: calc(var(--sheet-min) + 6px); transition: bottom .25s; }
+  .planner:has([data-sheet="open"]) .leaflet-bottom { bottom: calc(72% + 6px); }
+  .planner__panel {
+    position: absolute; left: 0; right: 0; bottom: 0; z-index: 600;
+    max-height: var(--sheet-min); overflow: hidden;
+    padding: 0 16px calc(14px + env(safe-area-inset-bottom)); gap: 14px;
+    border: 0; border-top: 1px solid var(--line); border-radius: 22px 22px 0 0;
+    box-shadow: 0 -18px 40px -16px rgba(0, 0, 0, .55);
+    transition: max-height .28s ease;
+  }
+  .planner__panel[data-sheet="open"] { max-height: 72%; overflow-y: auto; }
+  .sheet-handle {
+    display: flex; align-items: center; justify-content: center; gap: 10px; flex: none;
+    position: sticky; top: 0; z-index: 2; width: 100%; margin: 0 -16px; padding: 10px 16px 8px;
+    border: 0; background: var(--black-2); color: var(--muted); font: 600 .8rem var(--font-body, sans-serif); cursor: pointer;
+  }
+  .sheet-handle span { width: 38px; height: 4px; border-radius: 4px; background: var(--line); }
+  .sheet-handle em { font-style: normal; }
+  .sheet-handle.has-route { color: var(--pink); }
+  .sheet-handle::after { content: "▲"; font-size: .7rem; transition: transform .2s; }
+  .planner__panel[data-sheet="open"] .sheet-handle::after { transform: rotate(180deg); }
+  /* tiroir fermé : on ne garde que la recherche et la distance */
+  .planner__panel:not([data-sheet="open"]) > div:first-of-type,
+  .planner__panel:not([data-sheet="open"]) .route-import,
+  .planner__panel:not([data-sheet="open"]) .sport-pick,
+  .planner__panel:not([data-sheet="open"]) .switch,
+  .planner__panel:not([data-sheet="open"]) .route-actions,
+  .planner__panel:not([data-sheet="open"]) .saved { display: none; }
+  .planner__panel .stats-card { padding: 12px 16px; }
+  .planner__panel .stats-card__main strong { font-size: 1.7rem; }
+  .planner__panel h1 { font-size: 1.7rem; }
+  /* la barre d'annulation reste sur la carte, en haut */
+  .map-stats:not([hidden]) { top: 56px; bottom: auto; }
+}
+@media (max-width: 860px) {
+  .planner__panel > div:first-of-type { display: none; }      /* titre et astuces : inutiles sur téléphone */
+  .sheet-handle { order: -2; }
+  .planner__panel .route-actions { order: -1; }               /* enregistrer / boucler / GPX en premier */
+}
+
+/* =========================================================
+   ORDINATEUR : panneau de gauche en 2 onglets (Tracé / Mes parcours)
+   ========================================================= */
+.ptabs { display: flex; gap: 6px; padding: 4px; border-radius: 999px; background: var(--black); border: 1px solid var(--line); flex: none; }
+.ptabs button { flex: 1; margin: 0; padding: .55em 1em; border: 0; border-radius: 999px; background: transparent; color: var(--muted); font: 600 .9rem var(--font-body, sans-serif); cursor: pointer; }
+.ptabs button[aria-selected="true"] { background: var(--grad); color: var(--on-accent); }
+.ptabs__n:not(:empty)::before { content: "("; } .ptabs__n:not(:empty)::after { content: ")"; }
+@media (min-width: 861px) {
+  .planner { grid-template-columns: 400px 1fr; }
+  .planner__panel { gap: 16px; padding: 18px 20px 28px; }
+  .planner__panel[data-tab="trace"] [data-pane="saved"],
+  .planner__panel[data-tab="saved"] [data-pane="trace"] { display: none; }
+  /* ordre logique : où ? → quel sport ? → combien ? → options → actions */
+  .planner__panel > .locate { order: 1; } .planner__panel > .sport-pick { order: 2; } .planner__panel > .stats-card { order: 3; }
+  .planner__panel > .switch { order: 4; } .planner__panel > .route-actions { order: 5; } .planner__panel > .panel-intro { order: 9; }
+  .planner__panel > .ptabs { order: -1; position: sticky; top: -18px; z-index: 3; }
+  .planner__panel h1, .planner__panel .eyebrow, .planner__panel .panel-hint { display: none; }
+  .planner__panel .tips { margin: 0; }
+  .route-import { flex-direction: column; } .route-import #savedJumpBtn { display: none; }
+  .stats-card { display: grid; grid-template-columns: 1.3fr 1fr 1fr; align-items: end; gap: 10px; padding: 14px 18px; }
+  .stats-card__main strong { font-size: 2rem; } .stats-card__row { display: contents; }
+}
+@media (min-width: 861px) {
+  .stats-card { grid-template-columns: 1fr auto auto; }
+  .stats-card__row strong { white-space: nowrap; font-size: 1.15rem; }
+}
+@media (min-width: 861px) { .saved > h2 { display: none; } }
+.map-pill--busy { padding: 5px 12px; font-size: .72rem; gap: 7px; bottom: 14px; }
+.map-pill--busy .spinner { width: 12px; height: 12px; border-width: 2px; }
+.wp--both { border-radius: 16px; font-size: .68rem; letter-spacing: -.02em; }
+.wp--both { display: flex; align-items: center; justify-content: center; gap: 1px; border: 2px solid #fff; width: 34px; height: 22px; box-shadow: 0 2px 8px rgba(0, 0, 0, .5); }
+.wp--both b { font: 800 .62rem/1 var(--font-display); }
+.wp--both u { text-decoration: none; font: 600 .62rem/1 var(--font-display); opacity: .6; }
+
+/* ---------- Écran vidéo simplifié : format + style + bouton, le reste dans « Personnaliser » ---------- */
+.vm-step { background: none; border: 0; padding: 0; }
+.vm-step h3 { font-size: .95rem; }
+.presets { grid-template-columns: 1fr 1fr; gap: 8px; }
+.preset { padding: 10px 12px; }
+.preset small { display: none; }
+.vm-more { border-top: 0; padding: 0; background: var(--black-3); border: 1px solid var(--line); border-radius: 14px; }
+.vm-more > summary { padding: 12px 14px; display: flex; align-items: baseline; gap: 8px; }
+.vm-more > summary em { font-style: normal; font-weight: 400; font-size: .78rem; color: var(--muted); opacity: .8; }
+.vm-more[open] { padding-bottom: 14px; gap: 16px; }
+.vm-more[open] > summary { padding-bottom: 2px; }
+.vm-more > .vm-group { display: grid; gap: 10px; padding: 0 14px; }
+.vm-more .vm-group h4 { margin: 0; font-size: .78rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.vm-more .toggles { grid-template-columns: 1fr 1fr; }
+.vm-cta { position: sticky; bottom: 0; padding: 10px 0 2px; background: linear-gradient(to top, var(--black-2) 70%, transparent); }
+@media (max-width: 860px) { .vm-cta { background: var(--black-2); } }
+.vm-group input[type="text"] { padding: 10px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--black-2); color: var(--text); font: inherit; font-size: .9rem; outline: 0; width: 100%; box-sizing: border-box; }
+.vm-group input[type="text"]:focus { border-color: var(--pink); }
+@media (max-width: 860px) {
+  .vm-layout { grid-template-columns: minmax(0, 1fr); }
+  .vm-layout > *, .vm-preview > *, .vm-settings > * { min-width: 0; }
+  .video-modal { overflow-x: hidden; }
+  .seg--wide { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .seg--wide button { min-width: 0; padding-inline: 6px; flex-direction: column; text-align: center; }
+  .vm-preview__bar { min-width: 0; }
+  .vm-preview__bar input { min-width: 0; width: 100%; }
+}
+/* Personnaliser : gros éléments faciles à toucher */
+.vm-group[hidden] { display: none; }
+.vm-group input[type="text"] { padding: 13px 14px; font-size: 1rem; }
+.vm-more .toggles { grid-template-columns: 1fr 1fr; gap: 8px; }
+.vm-more .toggle { min-height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--black-2); }
+.swatches { gap: 12px; }
+.swatches button, .swatch-custom { width: 38px; height: 38px; }
+
+.vm-group h4 em { font-style: normal; text-transform: none; letter-spacing: 0; font-weight: 400; opacity: .8; }
+.vm-club { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.vm-club__prev { width: 64px; height: 44px; border-radius: 10px; background: rgba(255, 255, 255, .08); display: grid; place-items: center; overflow: hidden; }
+.vm-club__prev img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.vm-club__pick { cursor: pointer; min-height: 44px; display: inline-flex; align-items: center; }

@@ -137,7 +137,7 @@ async function update() {
     segs.push(await getSegment(waypoints[i], waypoints[i + 1]));
     if (v !== version) return;
   }
-  /* le message reste affiché 3 s pour qu'on puisse le lire */
+  /* le message reste affiché un moment pour qu'on puisse le lire */
   if (!$("mapBusy").hidden) window.__busyT = setTimeout(() => { $("mapBusy").hidden = true; }, 3000);
 
   route = useSaved ? savedLine.line : segs.flatMap((s, i) => (i === 0 ? s : s.slice(1)));
@@ -158,7 +158,6 @@ function isClosedLoop() {
   const n = waypoints.length;
   return n > 2 && map.distance([waypoints[0].lat, waypoints[0].lng], [waypoints[n - 1].lat, waypoints[n - 1].lng]) < 2;
 }
-
 function waypointIcon(i) {
   const last = waypoints.length - 1;
   if (isClosedLoop() && (i === 0 || i === last)) return L.divIcon({ className: "", html: `<div class="wp wp--start wp--both"><b>D</b><u>/</u><b>A</b></div>`, iconSize: [34, 22], iconAnchor: [17, 11] });
@@ -181,6 +180,7 @@ function renderMarkers() {
       commit(next);
     });
     m.on("click", () => {
+      // Clic sur le départ : on ferme la boucle (le départ ne bouge pas). Sur une boucle fermée, on la rouvre.
       if (i === 0 && waypoints.length >= 2 && !isClosedLoop()) return commit([...waypoints, { lat: waypoints[0].lat, lng: waypoints[0].lng }]);
       if (i === 0 && isClosedLoop()) return commit(waypoints.slice(0, -1));
       commit(waypoints.filter((_, j) => j !== i));

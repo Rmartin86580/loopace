@@ -1,0 +1,114 @@
+/* Maquettes du menu de gauche (ordinateur) : ?menu=a|b|c|d */
+.vsw{display:none;position:fixed;z-index:1500;left:50%;bottom:14px;translate:-50% 0;display:flex;gap:6px;padding:6px;border-radius:999px;background:var(--black-2);border:1px solid var(--line);box-shadow:0 10px 30px -8px #000a}
+.vsw button{border:0;border-radius:999px;padding:.5em 1em;background:transparent;color:var(--muted);font:600 .85rem var(--font-body,sans-serif);cursor:pointer}
+.vsw button.on{background:var(--grad);color:var(--on-accent)}
+.vsw span{align-self:center;color:var(--muted);font-size:.75rem;padding:0 6px}
+.vbar{display:none}
+@media (min-width:861px){
+  body[class*="v-"] .ptabs,body[class*="v-"] .panel-intro{display:none}
+  body[class*="v-"] .planner__panel [data-pane]{display:revert}
+  body[class*="v-"] .planner__panel .route-actions[hidden]{display:none}
+  body[class*="v-"] .saved>h2{display:block}
+
+  /* A : assistant en 3 étapes */
+  body.v-a .vbar{display:flex;gap:6px;order:-1}
+  body.v-a .vbar button{flex:1;padding:.6em .4em;border:1px solid var(--line);border-radius:12px;background:var(--black);color:var(--muted);font:600 .82rem var(--font-body,sans-serif);cursor:pointer}
+  body.v-a .vbar button.on{background:var(--grad);color:var(--on-accent);border-color:transparent}
+  body.v-a .planner__panel:not([data-step="1"]) :is(.locate,.sport-pick,.route-import){display:none}
+  body.v-a .planner__panel:not([data-step="2"]) :is(.stats-card,.switch,.tools){display:none}
+  body.v-a .planner__panel:not([data-step="3"]) :is(.save,#predictBtn,.profile,#videoBtn,.saved){display:none}
+  body.v-a .planner__panel[data-step="1"] .route-actions{display:none}
+
+  /* B : barre d'icônes + tiroir */
+  body.v-b .planner{grid-template-columns:auto 1fr}
+  body.v-b .planner__panel{width:330px;margin-left:64px}
+  body.v-b .planner__panel[data-open="0"]{display:none}
+  body.v-b .vbar{display:flex;flex-direction:column;gap:4px;position:fixed;left:0;top:var(--nav-h,64px);bottom:0;width:64px;padding:10px 6px;background:var(--black-2);border-right:1px solid var(--line);z-index:700}
+  body.v-b .vbar button{display:grid;gap:2px;justify-items:center;padding:8px 2px;border:0;border-radius:12px;background:transparent;color:var(--muted);font:600 .66rem var(--font-body,sans-serif);cursor:pointer}
+  body.v-b .vbar button b{font-size:1.25rem;line-height:1}
+  body.v-b .vbar button.on{background:rgba(var(--accent-rgb),.16);color:var(--pink)}
+  body.v-b .planner__panel:not([data-sec="search"]) :is(.locate,.sport-pick){display:none}
+  body.v-b .planner__panel:not([data-sec="trace"]) :is(.stats-card,.switch,.route-actions){display:none}
+  body.v-b .planner__panel:not([data-sec="saved"]) :is(.route-import,.saved){display:none}
+  body.v-b .planner__panel[data-sec="trace"]>.stats-card{order:1}
+
+  /* C : carte plein écran, cartes flottantes */
+  body.v-c .planner{display:block}
+  body.v-c .planner__map{position:absolute;inset:0}
+  body.v-c .planner__panel{z-index:600;position:absolute;top:0;left:0;width:388px;height:auto;max-height:100%;padding:14px;gap:10px;background:none;border:0;overflow:visible;pointer-events:none}
+  body.v-c .planner__panel>*{pointer-events:auto;margin:0;background:var(--black-2);border:1px solid var(--line);border-radius:16px;box-shadow:0 14px 34px -14px #000b}
+  body.v-c .planner__panel>.locate{padding:8px;order:1}
+  body.v-c .planner__panel>.sport-pick{padding:8px 12px;order:2}
+  body.v-c .planner__panel>.stats-card{display:block;order:3}
+  body.v-c .planner__panel>.stats-card .stats-card__row{display:flex;gap:24px;margin-top:6px}
+  body.v-c .planner__panel>.switch{padding:10px 14px;order:4}
+  body.v-c .planner__panel>.route-import{position:fixed;bottom:14px;left:14px;flex-direction:row;padding:8px;z-index:600}
+  body.v-c .planner__panel>.route-actions{position:fixed;top:calc(var(--nav-h,64px) + 14px);right:70px;width:340px;max-height:calc(100% - var(--nav-h,64px) - 90px);overflow-y:auto;padding:12px;gap:12px;z-index:600}
+  body.v-c .planner__panel>.saved{position:fixed;bottom:14px;left:190px;width:300px;max-height:170px;overflow-y:auto;padding:10px 14px;z-index:600}
+  body.v-c .planner__panel>.saved>h2{font-size:.9rem;margin:0 0 6px}
+  body.v-c .map-pill{left:50%;top:14px}
+
+  /* D : un seul bloc, le reste replié */
+  body.v-d .vbar{display:flex;order:50}
+  body.v-d .vbar button{width:100%;padding:.7em;border:1px dashed var(--line);border-radius:12px;background:transparent;color:var(--pink);font:600 .85rem var(--font-body,sans-serif);cursor:pointer}
+  body.v-d .planner__panel:not([data-more="1"]) :is(.route-import,.saved,#predictBtn,.profile,#videoBtn,.tips){display:none}
+  body.v-d .planner__panel>.locate{order:1}body.v-d .planner__panel>.stats-card{order:2}body.v-d .planner__panel>.route-actions{order:3}
+  body.v-d .planner__panel>.sport-pick{order:4}body.v-d .planner__panel>.switch{order:5}body.v-d .planner__panel>.route-import{order:6}body.v-d .planner__panel>.saved{order:7}
+}
+@media (max-width:860px){.vsw{display:none}}
+@media (min-width:861px){ body[class*="v-"] .planner__panel>.panel-intro{display:none} }
+@media (max-width:860px){ .planner__panel>.panel-intro{display:none} }
+
+/* C : affichage plus compact */
+@media (min-width:861px){
+  body.v-c .planner__panel{width:340px}
+  body.v-c .planner__panel>.locate,body.v-c .planner__panel>.sport-pick{width:312px}
+  body.v-c .planner__panel>.stats-card{width:312px;padding:10px 14px;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+  body.v-c .planner__panel>.stats-card .stats-card__main>span{display:none}
+  body.v-c .planner__panel>.stats-card .stats-card__main strong{font-size:1.5rem}
+  body.v-c .planner__panel>.stats-card .stats-card__row{margin:0;gap:14px;font-size:.8rem}
+  body.v-c .planner__panel>.stats-card .stats-card__row strong{font-size:.95rem}
+  body.v-c .planner__panel>.switch{width:312px;padding:8px 12px;font-size:.82rem}
+  body.v-c .planner__panel>.route-actions{width:270px;padding:10px;gap:8px;font-size:.82rem}
+  body.v-c .route-actions .tools{gap:4px}
+  body.v-c .route-actions .tool{padding:6px 2px;font-size:.68rem;gap:2px}
+  body.v-c .route-actions .tool svg{width:16px;height:16px}
+  body.v-c .route-actions .save{gap:6px}
+  body.v-c .route-actions .save input{padding:8px 10px;font-size:.8rem}
+  body.v-c .route-actions .btn{padding:.5em .7em;font-size:.76rem;min-height:0}
+  body.v-c .route-actions .btn svg{width:15px;height:15px}
+  body.v-c .route-actions .profile__chart{height:56px}
+  body.v-c .route-actions .profile__head{font-size:.75rem}
+}
+@media (min-width:861px){ body.v-c .map-pill.map-pill--busy{top:14px;bottom:auto} }
+
+/* C : distance en bas au centre, import et parcours enregistrés rangés dans la colonne de gauche */
+@media (min-width:861px){
+  body.v-c .planner__panel>.stats-card{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);width:auto;flex-wrap:nowrap;align-items:center;gap:18px;padding:10px 20px;z-index:600}
+  body.v-c .planner__panel>.route-import{position:static;order:5;width:312px;padding:8px;gap:8px}
+  body.v-c .planner__panel>.route-import .btn{flex:1;justify-content:center;padding:.5em .7em;font-size:.78rem;min-height:0}
+  body.v-c .planner__panel>.saved{position:static;order:6;width:312px;max-height:200px}
+}
+@media (min-width:861px){ body.v-c .planner__panel>.switch{display:flex;align-items:center;gap:12px} }
+
+/* « Suivre les routes » est le réglage par défaut : plus de bloc. « Mes parcours » = bouton à côté d'Importer un GPX */
+.planner__panel>.switch{display:none !important}
+@media (min-width:861px){
+  body.v-c .planner__panel>.route-import{flex-direction:row}
+  body.v-c .planner__panel>.route-import #savedJumpBtn{display:inline-flex}
+  body.v-c:not(.saved-open) .planner__panel>.saved{display:none}
+  body.v-c.saved-open #savedJumpBtn{border-color:var(--pink)}
+}
+
+/* boutons côte à côte, liste de parcours compacte et qui défile */
+@media (min-width:861px){
+  body.v-c .planner__panel>.route-import{flex-direction:row !important;flex-wrap:nowrap;gap:6px;padding:8px}
+  body.v-c .planner__panel>.route-import .btn{flex:1 1 0;min-width:0;white-space:nowrap;padding:.5em .5em;gap:6px;font-size:.74rem}
+  body.v-c .planner__panel>.route-import .btn .ico{width:15px;height:15px;flex:none}
+  body.v-c .planner__panel>.saved{max-height:max(150px,calc(100vh - 430px));overflow-y:auto;padding:8px 10px}
+  body.v-c .saved ul,body.v-c .saved #savedList{gap:5px}
+  body.v-c .saved__item{padding:6px 10px;min-height:0}
+  body.v-c .saved__item strong{font-size:.84rem;line-height:1.2}
+  body.v-c .saved__item span{font-size:.7rem}
+  body.v-c .saved__delete{width:28px;min-height:0;align-self:stretch}
+}

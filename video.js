@@ -237,6 +237,7 @@ function vmOpts() {
   for (const el of optInputs()) {
     o[el.name] = el.type === "checkbox" ? el.checked : el.type === "range" ? Number(el.value) : el.value.trim();
   }
+  o.logo = true; // le logo Loopace est toujours présent
   return o;
 }
 
@@ -251,6 +252,7 @@ function loadOpts() {
     if (el.type === "checkbox") el.checked = Boolean(o[el.name]);
     else el.value = o[el.name];
   }
+  if (optEl("logo")) optEl("logo").checked = true;
 }
 
 function saveOpts() {
@@ -429,9 +431,9 @@ function drawOverlay(ctx, track, st, o) {
   ctx.textAlign = "left";
   const maxW = W * (H > W ? 0.86 : 0.55);
   const tx = m + 20 * u; // colonne du texte
-  const logoFs = 44 * u; // taille du logo complet
+  const logoFs = 24 * u; // taille du logo complet
   const rows = [];
-  if (o.logo) rows.push({ wordmark: true, h: logoFs * 1.3 });
+  if (o.logo) rows.push({ wordmark: true, h: logoFs * 1.3 + 12 * u });
   if (title) rows.push(o.logo
     ? { text: title, font: `600 ${28 * u}px Inter`, color: "rgba(255,255,255,.92)", h: 38 * u }
     : { text: title, font: `800 ${40 * u}px Syne`, color: "#ffffff", h: 52 * u });
@@ -527,8 +529,8 @@ function drawOverlay(ctx, track, st, o) {
     ctx.fillRect(0, 0, W, H);
     const lines = [];
     const cw = Math.min(W - 2 * m, 780 * u);
-    const cardFs = 54 * u;
-    let ch = 300 * u + (o.logo ? cardFs * 1.4 : 0) + (o.subtitle ? 40 * u : 0);
+    const cardFs = 30 * u;
+    let ch = 300 * u + (o.logo ? cardFs * 1.4 + 18 * u : 0) + (o.subtitle ? 40 * u : 0);
     const cx = (W - cw) / 2;
     const cy = (H - ch) / 2;
     ctx.fillStyle = "rgba(21,41,31,.9)";
@@ -542,7 +544,7 @@ function drawOverlay(ctx, track, st, o) {
     let cyy = cy + 44 * u;
     if (o.logo) {
       drawWordmark(ctx, W / 2 - wordmarkWidth(ctx, cardFs) / 2, cyy, cardFs);
-      cyy += cardFs * 1.4;
+      cyy += cardFs * 1.4 + 18 * u;
       ctx.textAlign = "center";
       ctx.textBaseline = "top";
     }
@@ -569,6 +571,7 @@ function drawOverlay(ctx, track, st, o) {
     }
     ctx.restore();
   }
+
 }
 
 /* Graphique du dénivelé : partie parcourue en couleur, curseur qui suit le coureur */

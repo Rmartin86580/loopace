@@ -1,0 +1,56 @@
+/* =========================================================
+   TÉLÉPHONE : une vraie version « appli » (≠ ordinateur)
+   Tiroir replié = recherche, outils, Enregistrer + Mes parcours.
+   Tiroir ouvert = le reste. Mes parcours = plein écran.
+   ========================================================= */
+@media (max-width: 860px) {
+  .planner { --sheet-min: 268px; }
+  .vbar, .ptabs { display: none !important; }
+  .planner__panel { gap: 10px; }
+  .planner__panel .stats-card, .planner__panel .switch { display: none !important; }
+  /* la distance reste en haut de la carte ; les boutons sont dans le tiroir */
+  #mapUndo, #mapClear { display: none; }
+  .map-stats { padding: 8px 14px; }
+
+  /* les outils et « Enregistrer » sont toujours là (grisés tant qu'il n'y a pas de tracé) */
+  .planner__panel .route-actions,
+  .planner__panel .route-actions[hidden],
+  .planner__panel:not([data-sheet="open"]) .route-actions { display: contents !important; }
+  .planner__panel .locate { order: 1; display: flex !important; }
+  .planner__panel .tools { order: 2; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .planner__panel .save { order: 3; display: grid; gap: 10px; }
+  .planner__panel .sport-pick { order: 4; }
+  .planner__panel #predictBtn { order: 5; }
+  .planner__panel .profile { order: 6; }
+  .planner__panel #videoBtn { order: 7; }
+  .planner__panel .tool { padding: 8px 2px; font-size: .7rem; min-height: 54px; }
+
+  .save__actions { display: flex !important; flex-wrap: wrap; gap: 8px; }
+  .save__actions #saveBtn { flex: 1 1 0; min-width: 0; }
+  .save__actions #savedJumpBtn { flex: none; padding: .6em 1em; }
+  .save__actions #gpxBtn, .save__actions #shareBtn { flex: 1 1 45%; }
+
+  /* tiroir fermé : seulement l'essentiel */
+  .planner__panel:not([data-sheet="open"]) :is(.sport-pick, .save input, #gpxBtn, #shareBtn, #predictBtn, .profile, #videoBtn, .route-import) { display: none !important; }
+
+  /* Mes parcours : écran entier, comme dans une appli */
+  .planner__panel > .saved { display: none !important; }
+  body.m-saved .planner__panel > .saved {
+    display: flex !important; flex-direction: column; gap: 12px;
+    position: fixed; inset: var(--nav-h, 64px) 0 0 0; z-index: 900;
+    max-height: none; padding: 14px 16px calc(18px + env(safe-area-inset-bottom));
+    background: var(--black-2); border: 0; border-radius: 0; overflow-y: auto;
+  }
+  .saved > h2 { display: none; }
+  .saved__bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; position: sticky; top: -14px; background: var(--black-2); padding: 4px 0 8px; z-index: 1; }
+  .saved__bar strong { font: 800 1.3rem var(--font-display); }
+  .saved__bar button.saved__close { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: var(--black-3); color: var(--text, #f7faef); font-size: 1.1rem; cursor: pointer; }
+  .saved .saved__import { width: 100%; justify-content: center; min-height: 48px; }
+  .saved #savedList { max-height: none; }
+  .saved__item { min-height: 60px; }
+}
+@media (max-width: 860px) { body.m-saved .planner__panel { z-index: 1200; } }
+/* « Calcul de l'itinéraire… » : petite pastille en haut, pas un grand ovale */
+@media (max-width: 860px) {
+  .map-pill.map-pill--busy { top: 12px; bottom: auto; height: auto; max-width: calc(100% - 90px); }
+}
