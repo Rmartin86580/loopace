@@ -28,6 +28,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Inter:wght@400;500;600&family=Exo+2:ital,wght@1,900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css?v=155">
   <link rel="stylesheet" href="allure.css?v=141">
+  <link rel="stylesheet" href="allure-app.css?v=8">
   <!-- Thème couleurs du logo : supprimer cette ligne pour revenir au rose d'origine -->
   <link rel="stylesheet" href="theme-logo.css?v=142">
   <link rel="stylesheet" href="theme-light.css?v=143">
@@ -85,6 +86,12 @@
           </button>
         </div>
 
+        <div class="result" id="result" aria-live="polite">
+          <span class="result__label" id="resLabel"></span>
+          <strong class="result__main" id="resMain">—</strong>
+          <div class="result__extra" id="resExtra"></div>
+        </div>
+
         <div class="calc__target">
           <span>Je veux calculer</span>
           <div class="seg seg--small" role="group" aria-label="Valeur à calculer">
@@ -120,11 +127,17 @@
           </div>
         </div>
 
-        <div class="result" id="result" aria-live="polite">
-          <span class="result__label" id="resLabel"></span>
-          <strong class="result__main" id="resMain">—</strong>
-          <div class="result__extra" id="resExtra"></div>
+        <button class="btn btn--main calc__band" id="calcBandBtn" disabled>
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="3"/><path d="M10 7h4M10 11h4M10 15h4"/></svg>
+          <span>Créer mon bracelet d'allure<small>À imprimer ou en fond d'écran</small></span>
+        </button>
+
+        <div class="equiv" id="equiv" hidden>
+          <h3>Et sur les autres distances ? <button type="button" class="equiv__help" id="equivHelp" aria-expanded="false" aria-controls="equivNote" aria-label="Comment c'est calculé ?">?</button></h3>
+          <div class="equiv__grid" id="equivGrid"></div>
+          <p class="equiv__note" id="equivNote" hidden>Estimation (formule de Riegel) à partir de ce temps. Elle ne tient pas compte de ton entraînement : une indication, pas une promesse.</p>
         </div>
+
       </div>
 
       <!-- Temps de passage -->
@@ -149,10 +162,6 @@
           </table>
         </div>
         <button type="button" class="splits__more" id="splitsMore" hidden></button>
-        <button class="btn splits__band" id="calcBandBtn" disabled>
-          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="url(#lpGrad)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="3"/><path d="M10 7h4M10 11h4M10 15h4"/></svg>
-          Créer mon bracelet d'allure
-        </button>
       </div>
     </section>
 
@@ -161,7 +170,7 @@
       <div class="card route-predict">
         <div>
           <h2>Prédire sur mon parcours</h2>
-          <p class="card__hint">Choisis un de tes parcours enregistrés ou importe le GPX de ta course, indique le temps ou l'allure que tu vises : on te donne les temps de passage à chaque kilomètre, en tenant compte des montées et des descentes.</p>
+          <p class="card__hint">Choisis un parcours, indique ton objectif : tu vois l'allure à tenir à chaque kilomètre, montées et descentes comprises.</p>
         </div>
 
         <div class="rp-empty" id="rpEmpty" hidden>
@@ -193,6 +202,14 @@
               </div>
               <small id="rpGoalHint"></small>
             </div>
+            <div class="field rp-strat">
+              <span class="field__label">Stratégie</span>
+              <div class="seg seg--small" role="group" aria-label="Stratégie de course">
+                <button data-strat="even" aria-pressed="true">Régulier</button>
+                <button data-strat="neg" aria-pressed="false">Départ prudent</button>
+              </div>
+              <small id="rpStratHint">Même effort du début à la fin.</small>
+            </div>
             <div class="field" id="rpGoalField">
               <label for="rpGoal" id="rpGoalLabel">Temps visé</label>
               <div class="field__input">
@@ -211,18 +228,16 @@
               <strong class="result__main" id="rpTime">—</strong>
               <div class="result__extra" id="rpExtra"></div>
             </div>
+            <div class="rp-profile rp-map">
+              <div class="rp-profile__head"><span>Tracé du parcours</span><span id="rpMapInfo"></span></div>
+              <svg id="rpMap" viewBox="0 0 300 140" aria-label="Tracé du parcours"></svg>
+            </div>
             <div class="rp-profile">
               <div class="rp-profile__head"><span>Profil du parcours</span><span id="rpProfileInfo"></span></div>
               <svg id="rpProfile" viewBox="0 0 300 100" preserveAspectRatio="none" aria-label="Profil d'altitude du parcours"></svg>
             </div>
           </div>
 
-          <div class="table-wrap rp-table">
-            <table>
-              <thead><tr><th>Km</th><th>Pente</th><th id="rpPaceHead">Allure à tenir</th><th>Passage</th></tr></thead>
-              <tbody id="rpSplits"></tbody>
-            </table>
-          </div>
           <div class="band-cta">
             <div>
               <strong>Ton bracelet d'allure</strong>
@@ -232,6 +247,13 @@
               <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="url(#lpGrad)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="3"/><path d="M10 7h4M10 11h4M10 15h4"/></svg>
               Créer mon bracelet
             </button>
+          </div>
+
+          <div class="table-wrap rp-table">
+            <table>
+              <thead><tr><th>Km</th><th>Pente</th><th id="rpPaceHead">Allure à tenir</th><th>Passage</th></tr></thead>
+              <tbody id="rpSplits"></tbody>
+            </table>
           </div>
           <p class="card__hint predict__note" id="rpNote">L'effort est réparti selon la pente : environ +3,3 % de temps par % de pente en montée ; en descente on gagne jusqu'à −10 %, au-delà le gain diminue (descente trop raide). Une estimation, pas une promesse&nbsp;!</p>
         </div>
@@ -281,7 +303,8 @@
   <script src="script.js?v=156"></script>
   <script src="fit.js?v=150"></script>
   <script src="route-file.js?v=151"></script>
-  <script src="allure.js?v=154"></script>
+  <script src="allure.js?v=156"></script>
+  <script src="allure-app.js?v=3"></script>
   <script src="band.js?v=130"></script>
 </body>
 </html>

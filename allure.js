@@ -30,7 +30,7 @@ const SPORTS = {
   },
 };
 
-const state = { sport: "run", target: "time", step: {} }; // step : intervalle de passage choisi par sport (mètres)
+const state = { sport: "run", target: "time", step: {}, recent: ["dist", "pace"] }; // step : intervalle de passage choisi par sport (mètres)
 
 // Raccourcis « passage tous les … » (en mètres)
 const STEP_PRESETS = {
@@ -127,6 +127,7 @@ function compute() {
   if (state.target === "dist") $("dist").value = ok ? distToField(d) : "";
 
   renderResult(ok, d, t, r);
+  renderEquiv(ok, d, t);
   renderSplits(ok, d, t, r);
   saveState();
 }
@@ -156,6 +157,20 @@ function renderResult(ok, d, t, r) {
   if (state.target !== "time") extra.push(fmtTime(t));
   if (state.target !== "dist") extra.push(fmtDist(d));
   $("resExtra").innerHTML = [...new Set(extra)].filter((x) => x !== main[state.target]).map((x) => `<span>${x}</span>`).join("");
+}
+
+// Autres distances : formule de Riegel, T2 = T1 × (D2 / D1)^1,06 (course à pied, 1,5 à 100 km)
+const EQUIV = [["5 km", 5000], ["10 km", 10000], ["Semi", 21097.5], ["Marathon", 42195]];
+function renderEquiv(ok, d, t) {
+  const box = $("equiv");
+  const show = ok && state.sport === "run" && d >= 1500 && d <= 100000;
+  box.hidden = !show;
+  if (!show) return;
+  $("equivGrid").innerHTML = EQUIV.map(([label, m]) => {
+    const here = Math.abs(m - d) / m < 0.01;
+    const tt = here ? t : t * Math.pow(m / d, 1.06);
+    return `<div class="equiv__item${here ? " is-here" : ""}"><span>${label}</span><strong>${fmtTime(tt)}</strong><em>${fmtPace(tt / (m / 1000))} /km</em></div>`;
+  }).join("");
 }
 
 // Plan du calculateur classique, pour le bracelet d'allure
@@ -280,8 +295,6 @@ function applyTarget() {
   document.querySelectorAll("[data-field]").forEach((f) => {
     const out = f.dataset.field === state.target;
     f.classList.toggle("is-output", out);
-    f.querySelector("input").readOnly = out;
-    f.querySelector("input").tabIndex = out ? -1 : 0;
   });
 }
 
@@ -301,14 +314,16 @@ $("presets").addEventListener("click", (e) => {
   const b = e.target.closest("[data-preset]");
   if (!b) return;
   $("dist").value = sport().distUnit === "m" ? b.dataset.preset : fmtNum(Number(b.dataset.preset), 4);
-  // Si on calculait la distance, une distance choisie fait plutôt calculer le temps
-  if (state.target === "dist") {
-    state.target = "time";
-    applyTarget();
-  }
+  markInput("dist");
   compute();
 });
-["dist", "time", "pace"].forEach((id) => $(id).addEventListener("input", compute));
+// Trois champs : on en remplit deux, le troisième (celui qu'on a touché le moins récemment) se calcule
+function markInput(id) {
+  state.recent = [id, ...state.recent.filter((x) => x !== id)].slice(0, 2);
+  state.target = ["dist", "time", "pace"].find((x) => !state.recent.includes(x));
+  applyTarget();
+}
+["dist", "time", "pace"].forEach((id) => $(id).addEventListener("input", () => { markInput(id); compute(); }));
 
 /* ---------- Mémorise les dernières valeurs (dans ce navigateur) ---------- */
 const STORE_KEY = "rotiby-allure";
@@ -326,6 +341,7 @@ function loadState() {
   if (saved && SPORTS[saved.sport]) {
     state.sport = saved.sport;
     state.target = ["time", "pace", "dist"].includes(saved.target) ? saved.target : "time";
+    state.recent = ["dist", "time", "pace"].filter((x) => x !== state.target);
     applySport(false);
     $("dist").value = saved.dist ?? $("dist").value;
     $("time").value = saved.time ?? $("time").value;
@@ -350,6 +366,9 @@ const ELEVATION_URL = "https://api.open-meteo.com/v1/elevation";
 // Objectifs gardés séparément pour la course (time, pace) et le vélo (btime, speed)
 const rp = { goal: "time", req: 0, goals: { time: "", pace: "5:30", btime: "", speed: "28" }, touched: { time: false, pace: false, btime: false, speed: false } };
 const isBike = () => state.sport === "bike";
+// Stratégie : « neg » = départ prudent (plus lent au début, plus rapide à la fin). Le temps total visé ne change pas.
+rp.strat = "even";
+const stratFactor = (x) => (rp.strat === "neg" ? 1 + 0.06 * (0.5 - x) : 1);
 const goalKey = () => (isBike() ? (rp.goal === "pace" ? "speed" : "btime") : rp.goal);
 // Parcours du bon sport : vélo (et « autre ») pour le vélo ; course (et « autre », anciens parcours) pour la course
 const routesForSport = (list) => list.filter((r) => (isBike() ? r.sport === "bike" || r.sport === "other" : r.sport !== "bike"));
@@ -458,7 +477,7 @@ function predictOnProfile(rawProfile, spm) {
       const kmEnd = (Math.floor(pos / 1000) + 1) * 1000;
       const end = Math.min(d1, kmEnd);
       const part = end - pos;
-      const tPart = part * spm * f;
+      const tPart = part * spm * f * stratFactor((pos + part / 2) / total);
       cur.len += part;
       cur.time += tPart;
       cur.climb += dz * (part / len);
@@ -499,7 +518,7 @@ function predictBike(profile, kmh, step) {
       const part = end - pos;
       const dzp = dz * (part / len);
       const base = part / v;
-      const tPart = Math.max(base * 0.5, base + (dzp > 0 ? 2.4 * dzp : 0.8 * dzp));
+      const tPart = Math.max(base * 0.5, base + (dzp > 0 ? 2.4 * dzp : 0.8 * dzp)) * stratFactor((pos + part / 2) / total);
       cur.len += part;
       cur.time += tPart;
       cur.climb += dzp;
@@ -537,6 +556,7 @@ function fitProfile(route) {
 
 /* ---------- Affichage ---------- */
 function drawRpProfile(profile) {
+  rp.prof = profile;
   const eles = profile.map((p) => p[1]);
   const min = Math.min(...eles);
   const max = Math.max(...eles);
@@ -548,8 +568,86 @@ function drawRpProfile(profile) {
       <stop offset="0" stop-color="${ACCENT}" stop-opacity=".45"/><stop offset="1" stop-color="${ACCENT}" stop-opacity="0"/>
     </linearGradient></defs>
     <path d="${line}L300,100L0,100Z" fill="url(#rpFill)"/>
+    <rect id="rpHiP" x="0" y="0" width="0" height="100" fill="${ACCENT}" opacity=".28"/>
     <path d="${line}" fill="none" stroke="${ACCENT}" stroke-width="2" vector-effect="non-scaling-stroke"/>`;
   $("rpProfileInfo").textContent = `${Math.round(min)} – ${Math.round(max)} m`;
+}
+
+// Pastille de couleur selon la pente : orange en montée, vert en descente, plus foncée quand ça pique
+function gradeTint(g) {
+  const a = Math.min(Math.abs(g) / 10, 1) * 0.4;
+  if (Math.abs(g) < 1) return "";
+  return `background:${g > 0 ? `rgba(255,140,90,${a.toFixed(2)})` : `rgba(80,210,170,${a.toFixed(2)})`}`;
+}
+
+// Tracé du parcours dessiné à plat (sans fond de carte) : départ, arrivée, sens
+function drawRpMap(route) {
+  const pts = route.line?.length > 1 ? route.line : (route.waypoints || []).map((p) => [p.lat, p.lng]);
+  const svg = $("rpMap");
+  if (!pts || pts.length < 2) { svg.innerHTML = ""; $("rpMapInfo").textContent = ""; return; }
+  const step = Math.max(1, Math.floor(pts.length / 400));
+  const a = pts.filter((_, i) => i % step === 0 || i === pts.length - 1);
+  const lat0 = a.reduce((s, p) => s + p[0], 0) / a.length;
+  const kx = Math.cos((lat0 * Math.PI) / 180);
+  const xy = a.map((p) => [p[1] * kx, -p[0]]);
+  const xs = xy.map((p) => p[0]); const ys = xy.map((p) => p[1]);
+  const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
+  const W = 300, H = 140, pad = 14;
+  const s = Math.min((W - 2 * pad) / Math.max(maxX - minX, 1e-9), (H - 2 * pad) / Math.max(maxY - minY, 1e-9));
+  const ox = (W - (maxX - minX) * s) / 2, oy = (H - (maxY - minY) * s) / 2;
+  const P = xy.map(([x, y]) => [ox + (x - minX) * s, oy + (y - minY) * s]);
+  const d = P.map(([x, y], i) => `${i ? "L" : "M"}${x.toFixed(1)},${y.toFixed(1)}`).join("");
+  const [sx, sy] = P[0], [ex, ey] = P[P.length - 1];
+  const loop = Math.hypot(sx - ex, sy - ey) < 8;
+  // distance cumulée (en fraction) le long du tracé dessiné, pour surligner un kilomètre
+  const cum = [0];
+  for (let i = 1; i < P.length; i++) cum.push(cum[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]));
+  rp.map = { P, cum, len: cum[cum.length - 1] || 1 };
+  svg.innerHTML = `<path d="${d}" fill="none" stroke="${ACCENT}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="rpHiM" d="" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>
+    <circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="6" fill="#fff" stroke="${ACCENT}" stroke-width="3"/>
+    ${loop ? "" : `<circle cx="${ex.toFixed(1)}" cy="${ey.toFixed(1)}" r="6" fill="${ACCENT}" stroke="#fff" stroke-width="2"/>`}`;
+  $("rpMapInfo").textContent = loop ? "Boucle" : "Départ ○ · Arrivée ●";
+}
+
+// Survol (ou appui) d'un kilomètre du tableau : il s'éclaire sur le profil et sur le tracé
+function highlightKm(a, b) {
+  const total = rp.prof?.[rp.prof.length - 1]?.[0];
+  const hp = $("rpHiP"), hm = $("rpHiM");
+  if (!total || !hp || !hm) return;
+  if (a == null) { hp.setAttribute("width", 0); hm.setAttribute("d", ""); return; }
+  const f0 = a / total, f1 = Math.min(1, b / total);
+  hp.setAttribute("x", (f0 * 300).toFixed(1));
+  hp.setAttribute("width", Math.max(2, (f1 - f0) * 300).toFixed(1));
+  const { P, cum, len } = rp.map || {};
+  if (!P) return;
+  const at = (f) => {
+    const t = f * len;
+    let i = 1;
+    while (i < cum.length - 1 && cum[i] < t) i++;
+    const k = (t - cum[i - 1]) / ((cum[i] - cum[i - 1]) || 1);
+    return [P[i - 1][0] + (P[i][0] - P[i - 1][0]) * k, P[i - 1][1] + (P[i][1] - P[i - 1][1]) * k, i];
+  };
+  const [x0, y0, i0] = at(f0), [x1, y1, i1] = at(f1);
+  const pts = [[x0, y0], ...P.slice(i0, i1), [x1, y1]];
+  hm.setAttribute("d", pts.map(([x, y], i) => `${i ? "L" : "M"}${x.toFixed(1)},${y.toFixed(1)}`).join(""));
+}
+function decorateRows() {
+  const rows = [...document.querySelectorAll("#rpSplits tr")];
+  rows.forEach((r) => r.classList.remove("is-hard"));
+  let hard = null;
+  rows.forEach((r) => { if (!r.classList.contains("is-finish") && (!hard || Number(r.dataset.g) > Number(hard.dataset.g))) hard = r; });
+  if (hard && Number(hard.dataset.g) >= 3) {
+    hard.classList.add("is-hard");
+    hard.firstElementChild.insertAdjacentHTML("beforeend", ' <span class="rp-badge">le plus dur</span>');
+  }
+}
+{
+  const body = $("rpSplits");
+  const on = (e) => { const tr = e.target.closest("tr"); if (tr) { body.querySelectorAll("tr.is-on").forEach((x) => x.classList.remove("is-on")); tr.classList.add("is-on"); highlightKm(Number(tr.dataset.a), Number(tr.dataset.b)); } };
+  body.addEventListener("mouseover", on);
+  body.addEventListener("click", on);
+  body.addEventListener("mouseleave", () => { body.querySelectorAll("tr.is-on").forEach((x) => x.classList.remove("is-on")); highlightKm(null); });
 }
 
 function rpStatus(text) {
@@ -602,6 +700,7 @@ async function renderRoutePredict() {
   const profile = fitProfile(route);
   $("rpApprox").hidden = !route.profileApprox;
   drawRpProfile(profile);
+  drawRpMap(route);
 
   if (isBike()) return renderBikePredict(route, profile);
 
@@ -628,7 +727,7 @@ async function renderRoutePredict() {
     `D+ ${r.gain} m · D− ${r.loss} m`,
   ];
   // L'allure « sur le plat » équivalente dit quel niveau d'effort l'objectif demande
-  extra.push(`effort ≈ ${fmtPace(spm * 1000)} /km sur le plat`);
+  extra.push(`équivaut à ${fmtPace(spm * 1000)} /km sur le plat`);
   $("rpExtra").innerHTML = extra.map((x) => `<span>${x}</span>`).join("");
 
   let cum = 0;
@@ -652,13 +751,14 @@ async function renderRoutePredict() {
       label: last && Math.abs(dist / 1000 - Math.round(dist / 1000)) > 0.01 ? fmtNum(dist / 1000, 1) : String(Math.round(dist / 1000)),
       cum, paceTxt: fmtPace(k.time / (k.len / 1000)), grade, finish: last,
     });
-    return `<tr class="${last ? "is-finish" : ""}">
+    return `<tr class="${last ? "is-finish" : ""}" data-a="${(dist - k.len).toFixed(1)}" data-b="${dist.toFixed(1)}" data-g="${grade.toFixed(2)}">
       <td>${last ? `Arrivée · ${fmtNum(dist / 1000)} km` : `${Math.round(dist / 1000)} km`}</td>
-      <td class="grade ${cls}">${grade > 0.05 ? "+" : ""}${fmtNum(grade, 1)} %</td>
+      <td class="grade ${cls}" style="${gradeTint(grade)}">${grade > 0.05 ? "+" : ""}${fmtNum(grade, 1)} %</td>
       <td>${fmtPace(k.time / (k.len / 1000))} /km</td>
       <td>${fmtTime(cum)}</td>
     </tr>`;
   }).join("");
+  decorateRows();
 }
 
 function renderBikePredict(route, rawProfile) {
@@ -686,7 +786,7 @@ function renderBikePredict(route, rawProfile) {
     `${fmtNum(avg, 1)} km/h de moyenne`,
     `${fmtNum(r.total / 1000)} km`,
     `D+ ${r.gain} m · D− ${r.loss} m`,
-    `effort ≈ ${fmtNum(kmh, 1)} km/h sur le plat`,
+    `équivaut à ${fmtNum(kmh, 1)} km/h sur le plat`,
   ].map((x) => `<span>${x}</span>`).join("");
 
   let cum = 0;
@@ -707,13 +807,14 @@ function renderBikePredict(route, rawProfile) {
     const cls = grade >= 3 ? "up" : grade <= -3 ? "down" : "";
     const speed = fmtNum((k.len / k.time) * 3.6, 1);
     rp.last.splits.push({ label: fmtNum(dist / 1000, last ? 1 : 0), cum, paceTxt: speed, grade, finish: last });
-    return `<tr class="${last ? "is-finish" : ""}">
+    return `<tr class="${last ? "is-finish" : ""}" data-a="${(dist - k.len).toFixed(1)}" data-b="${dist.toFixed(1)}" data-g="${grade.toFixed(2)}">
       <td>${last ? `Arrivée · ${fmtNum(dist / 1000)} km` : `${fmtNum(dist / 1000, 0)} km`}</td>
-      <td class="grade ${cls}">${grade > 0.05 ? "+" : ""}${fmtNum(grade, 1)} %</td>
+      <td class="grade ${cls}" style="${gradeTint(grade)}">${grade > 0.05 ? "+" : ""}${fmtNum(grade, 1)} %</td>
       <td>${speed} km/h</td>
       <td>${fmtTime(cum)}</td>
     </tr>`;
   }).join("");
+  decorateRows();
 }
 
 // Champ objectif : temps visé, ou allure (vitesse à vélo) visée
@@ -751,6 +852,14 @@ document.querySelectorAll("[data-goal]").forEach((b) => b.addEventListener("clic
   renderRoutePredict();
 }));
 $("rpRoute").addEventListener("change", renderRoutePredict);
+document.querySelectorAll("[data-strat]").forEach((b) => b.addEventListener("click", () => {
+  rp.strat = b.dataset.strat;
+  document.querySelectorAll("[data-strat]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+  $("rpStratHint").textContent = rp.strat === "neg"
+    ? "Un peu plus lent au début, un peu plus vite à la fin (environ ±3 %). Même temps total."
+    : "Même effort du début à la fin.";
+  renderRoutePredict();
+}));
 // Importer un parcours (GPX, TCX, FIT : route-file.js) : il rejoint « Mes parcours » et devient le parcours choisi
 document.querySelectorAll(".js-route-import").forEach((btn) => btn.addEventListener("click", () => openImportDialog({
   ...ROUTE_IMPORT_TEXT,

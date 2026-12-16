@@ -1,0 +1,117 @@
+/* Allure : un seul outil à l'écran (onglets), résultat toujours visible, temps de passage repliés */
+.tool-choice { display: flex !important; gap: 6px; max-width: 460px; margin: 16px auto 0 !important; padding: 4px; border-radius: 999px; background: var(--black-2); border: 1px solid var(--line); }
+.tool-choice__item, .tool-choice__item--main { flex: 1; display: block; padding: .65em 1em; border-radius: 999px; border: 0; background: transparent; color: var(--muted); text-align: center; transform: none !important; }
+.tool-choice__item strong { font-size: .95rem; }
+.tool-choice__item span { display: none; }
+.tool-choice__item[aria-selected="true"] { background: var(--grad, var(--pink)); color: var(--on-accent); }
+.tool-choice__item[aria-selected="true"] strong { color: inherit; }
+body[data-mode="route"] #calcSection { display: none; }
+body[data-mode="calc"] #routeSection { display: none; }
+
+@media (max-width: 860px) {
+  .tool-hero { padding: 76px 0 8px; }
+  .tool-hero .eyebrow, .tool-hero p:not(.eyebrow) { display: none; }
+  .tool-hero h1 { font-size: 1.6rem; margin-bottom: 0; }
+  .tool-choice { margin-top: 12px !important; }
+  /* le résultat reste collé en bas pendant qu'on règle */
+  .calc .result { position: sticky; bottom: 10px; z-index: 5; box-shadow: 0 10px 28px -8px rgba(0, 0, 0, .6); }
+  /* temps de passage : repliés */
+  .splits > h2 { display: flex; align-items: center; justify-content: space-between; cursor: pointer; margin: 0; }
+  .splits > h2::after { content: "▾"; color: var(--pink); transition: transform .2s; }
+  .splits.is-open > h2::after { transform: rotate(180deg); }
+  .splits:not(.is-open) > :not(h2) { display: none !important; }
+  .predict__note, .rp-note { display: none; }
+}
+@media (max-width: 860px) {
+  .route-predict > :first-child .card__hint { display: none; }
+  .route-predict h2 { font-size: 1.25rem; }
+}
+
+/* ===== Allure v2 : trois champs, résultat en haut, autres distances, bracelet, parcours ===== */
+.calc__target { display: none; }               /* plus de « Je veux calculer » : le 3e champ se calcule seul */
+.field.is-output .field__input { cursor: text; }
+.field.is-output input { cursor: text; }
+
+/* résultat grand, en haut de la carte */
+.calc .result { padding: 28px 16px 22px; }
+.calc .result__main { font-size: clamp(3rem, 8vw, 4.6rem); }
+.calc .result__extra span { font-size: .95rem; padding: 6px 14px; color: var(--text); }
+
+/* bracelet : bouton principal */
+.btn--main { background: var(--grad, var(--pink)); color: var(--on-accent); border: 0; }
+.calc__band { display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; padding: 14px 18px; border: 0; cursor: pointer; font: 700 1.02rem var(--font-body); text-align: left; }
+.calc__band svg { width: 24px; height: 24px; flex: none; }
+.calc__band span { display: grid; gap: 1px; }
+.calc__band small { font-weight: 500; font-size: .78rem; opacity: .75; }
+.band-cta { background: var(--grad, var(--pink)); border: 0; color: var(--on-accent); }
+.band-cta span { color: var(--on-accent); opacity: .8; }
+.band-cta .btn { background: var(--black); color: var(--text); }
+
+/* autres distances */
+.equiv { display: grid; gap: 10px; padding: 16px; border-radius: 16px; border: 1px solid var(--line); background: var(--black); }
+.equiv h3 { margin: 0; font-size: 1rem; }
+.equiv__grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.equiv__item { display: grid; gap: 2px; justify-items: center; padding: 10px 4px; border-radius: 12px; background: var(--black-2); text-align: center; }
+.equiv__item span { font-size: .78rem; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
+.equiv__item strong { font-size: 1.05rem; font-variant-numeric: tabular-nums; }
+.equiv__item em { font-style: normal; font-size: .78rem; color: var(--muted); }
+.equiv__item.is-here { border: 1px solid var(--pink); }
+.equiv__item.is-here strong { color: var(--pink); }
+.equiv__note { margin: 0; font-size: .78rem; color: var(--muted); }
+.equiv[hidden] { display: none; }
+@media (max-width: 480px) { .equiv__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* parcours : stratégie, tracé, pentes */
+.rp-inputs { grid-template-columns: minmax(0, 1.2fr) auto auto minmax(0, 1fr); }
+@media (max-width: 1100px) { .rp-inputs { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 860px) { .rp-inputs { grid-template-columns: 1fr; } }
+.rp-results { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr); }
+@media (max-width: 1100px) { .rp-results { grid-template-columns: 1fr 1fr; } .rp-results .rp-result { grid-column: 1 / -1; } }
+@media (max-width: 640px) { .rp-results { grid-template-columns: 1fr; } }
+.rp-map svg { width: 100%; height: 140px; display: block; }
+td.grade { border-radius: 8px; font-variant-numeric: tabular-nums; }
+
+/* téléphone : le résultat est à l'écran en premier ; le grand calcul reste lisible */
+@media (max-width: 860px) {
+  .calc { display: flex; flex-direction: column; }
+  .calc .result { order: 99; }
+  .calc__band { order: 100; }
+  .equiv { order: 101; }
+  .calc .result { position: sticky; bottom: 10px; }
+}
+@media (max-width: 860px) {
+  .calc .result { padding: 10px 14px; gap: 2px; border-radius: 16px; background: var(--black-2); }
+  .calc .result__label { font-size: .68rem; }
+  .calc .result__main { font-size: 2.1rem; }
+  .calc .result__extra { display: none; }
+}
+
+/* le champ calculé ressemble aux autres : on a envie d'y taper aussi */
+.field.is-output .field__input { background: var(--black); border-color: var(--line); }
+.field.is-output .field__input:focus-within { border-color: var(--pink); }
+.field.is-output input { color: var(--text); }
+.field.is-output label::after { content: " · calculé"; color: var(--muted); font-weight: 400; font-size: .85em; }
+.equiv__help { margin-left: 6px; width: 22px; height: 22px; padding: 0; border-radius: 50%; border: 1px solid var(--line); background: var(--black-2); color: var(--muted); font: 700 .8rem var(--font-body); cursor: pointer; vertical-align: middle; }
+.equiv__help:hover, .equiv__help[aria-expanded="true"] { color: var(--pink); border-color: var(--pink); }
+.equiv__note[hidden] { display: none; }
+
+/* ===== Sur mon parcours v2 : formulaire en lignes, survol des kilomètres ===== */
+.rp-inputs { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr); gap: 14px 16px; align-items: end; }
+.rp-inputs > :nth-child(1) { grid-column: 1 / -1; }
+.rp-inputs > :nth-child(2) { grid-column: 1; }               /* type d'objectif */
+.rp-inputs > :nth-child(4) { grid-column: 2; grid-row: 2; }  /* valeur visée */
+.rp-inputs > :nth-child(3) { grid-column: 3; grid-row: 2; }  /* stratégie */
+.rp-inputs #rpGoalHint { display: none; }
+.rp-inputs .rp-strat small { display: block; min-height: 0; position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.rp-inputs .field__input--select select { font-size: 1.05rem; }
+@media (max-width: 860px) {
+  .rp-inputs { grid-template-columns: 1fr; }
+  .rp-inputs > * { grid-column: 1 !important; grid-row: auto !important; }
+  .rp-inputs > :nth-child(4) { order: 3; }
+  .rp-inputs > :nth-child(3) { order: 4; }
+  .rp-inputs .seg--small { width: 100%; }
+  .rp-inputs .seg--small button { flex: 1; }
+}
+.rp-badge { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 999px; background: rgba(255, 140, 90, .2); color: #ff9a8a; font-size: .68rem; font-weight: 600; white-space: nowrap; }
+#rpSplits tr { cursor: pointer; transition: background .15s; }
+#rpSplits tr.is-on { background: rgba(var(--accent-rgb), .14); }
