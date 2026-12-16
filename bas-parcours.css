@@ -1,0 +1,43 @@
+/* Barre du bas de la page Parcours : une seule ligne, boutons en icônes (ordinateur) */
+@media (min-width:861px){
+  .dock{position:fixed;z-index:600;left:360px;bottom:14px;width:min(860px,calc(100vw - 440px));background:var(--black-2);border:1px solid var(--line);border-radius:16px;box-shadow:0 14px 34px -14px #000b;padding:10px 14px;display:grid;gap:8px 14px;align-items:center}
+  .dock .stats-card,.dock .route-actions{position:static;transform:none;width:auto;max-height:none;overflow:visible;background:none;border:0;box-shadow:none;padding:0;margin:0}
+  .dock .stats-card{display:flex;align-items:baseline;gap:14px;grid-area:stats}
+  .dock .stats-card__main>span{display:none}
+  .dock .stats-card__main strong{font-size:1.5rem}
+  .dock .stats-card__row{display:flex;gap:14px;margin:0;font-size:.8rem}
+  .dock .stats-card__row strong{font-size:.95rem}
+  .dock .route-actions{display:contents}
+  .dock .route-actions[hidden]{display:contents}
+  .dock .tools{grid-area:tools;display:flex;gap:4px}
+  .dock .tool{padding:5px 8px;font-size:.66rem;gap:2px;min-width:0}
+  .dock .tool svg{width:16px;height:16px}
+  .dock .save{grid-area:save;display:flex;gap:8px;align-items:center;min-width:0}
+  .dock .save input{flex:1;min-width:90px;padding:8px 10px;font-size:.8rem}
+  .dock .save__actions{display:flex;gap:6px}
+  .dock .btn{padding:.5em .8em;font-size:.76rem;min-height:0;white-space:nowrap}
+  .dock .btn svg{width:15px;height:15px}
+  .dock #predictBtn{grid-area:predict}
+  .dock #videoBtn{grid-area:video}
+  .dock .profile{grid-area:profile;min-width:0}
+  .dock .profile__chart{height:56px}
+  .dock .profile__head{font-size:.72rem}
+
+  /* une seule ligne, boutons en icônes */
+  body.has-dock .dock{grid-template-columns:auto minmax(80px,1fr) auto auto auto auto;grid-template-areas:"stats profile tools save predict video";width:min(1000px,calc(100vw - 440px))}
+  body.has-dock .dock .profile__head{display:none}
+  body.has-dock .dock .profile__chart{height:40px}
+  body.has-dock .dock .tool,body.has-dock .dock #predictBtn,body.has-dock .dock #videoBtn,body.has-dock .dock .save__share{font-size:0;gap:0;padding:8px}
+  body.has-dock .dock .tool svg,body.has-dock .dock #predictBtn svg,body.has-dock .dock #videoBtn svg,body.has-dock .dock .save__share svg{width:18px;height:18px}
+  body.has-dock .dock .save input{display:none}
+}
+
+/* Écran étroit (861–1279 px) : la barre passe sur trois lignes au lieu de déborder */
+@media (min-width:861px) and (max-width:1279px){
+  body.has-dock .dock{width:auto;right:70px;grid-template-columns:auto minmax(0,1fr) auto auto;grid-template-areas:"stats stats tools tools" "profile profile profile profile" "save save predict video"}
+  body.has-dock .dock .tools{justify-self:end}
+  body.has-dock .dock .profile__chart{height:44px}
+  body.has-dock .dock .save{flex-wrap:nowrap}
+  body.has-dock .dock .save__actions{flex-wrap:nowrap;width:100%}
+  body.has-dock .dock .save__actions .btn:first-child{flex:1}
+}
