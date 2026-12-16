@@ -1,0 +1,124 @@
+/* Accueil : sur téléphone, un écran qui sert à agir (Reprendre + 3 gros boutons), le reste en plus court */
+
+/* ordinateur : « Reprendre » plus visible */
+@media (min-width: 861px) {
+  .h-resume { padding: 20px 22px; border-width: 2px; }
+  .h-resume__title { font-size: .82rem; margin-bottom: 12px; }
+  .h-resume__list { gap: 12px; }
+  .h-resume__list a.h-resume__main strong { font-size: 1.12rem; }
+  .h-resume__list a.h-resume__main span { font-size: .88rem; }
+  .h-resume__list a.h-resume__go { padding: 8px 14px; border-radius: 999px; border: 1px solid rgba(var(--accent-rgb), .5); }
+  .h-resume__list a.h-resume__go:hover { background: rgba(var(--accent-rgb), .15); }
+}
+
+@media (max-width: 860px) {
+  .page-home .section { padding: 44px 0; }
+
+  /* 1. haut de page : titre court, Reprendre, trois gros boutons */
+  .h-hero { padding-top: 84px; }
+  .h-hero h1 { font-size: clamp(1.9rem, 9vw, 2.6rem); margin-bottom: .5em; }
+  .h-hero__lead, .h-hero__proof { display: none; }
+  .h-pill { margin-bottom: 12px; }
+  .h-resume { margin: 0 0 14px; padding: 16px; border-width: 2px; }
+  .h-resume__list a.h-resume__main strong { font-size: 1.05rem; }
+  .h-hero .h-tools { grid-template-columns: 1fr; gap: 10px; }
+  .h-hero .h-tools__item { padding: 16px; min-height: 64px; }
+  .h-hero .h-tools__item strong { font-size: 1.05rem; }
+
+  /* 3. maquette allégée, après les boutons */
+  .h-mock { max-width: 320px; padding: 0; margin: 8px auto 0; }
+  .h-band, .h-chip { display: none; }
+  .h-mock__stat { font-size: .8rem; }
+
+  /* 2. une ligne par outil (le haut de page propose déjà les trois principaux) */
+  #outils .h-head { margin-bottom: 18px; }
+  #outils .h-head p:not(.eyebrow) { display: none; }
+  #outils .h-head h2 { font-size: 1.5rem; }
+  #outils .h-tools { grid-template-columns: 1fr; gap: 10px; }
+  #outils .h-tool__visual, #outils .h-tool__body p { display: none; }
+  #outils .h-tool { transform: none; }
+  #outils .h-tool__body { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "tag link" "title link"; align-items: center; gap: 2px 12px; padding: 14px 16px; }
+  #outils .h-tool__tag { grid-area: tag; }
+  #outils .h-tool__body h3 { grid-area: title; font-size: 1.08rem; }
+  #outils .h-tool__link { grid-area: link; margin: 0; font-size: 0; }
+  #outils .h-tool__link::after { content: "→"; font-size: 1.5rem; color: var(--pink); }
+  #outils .h-tool__tag { letter-spacing: .08em; font-size: .68rem; }
+
+  /* 4. « Ton allure, montée comprise » : deux phrases, le schéma, un bouton */
+  #difference .h-checks { display: none; }
+  #difference h2 { font-size: 1.5rem; }
+  #difference .h-diff { gap: 22px; }
+  #difference .h-diff__text > p { margin-bottom: 16px; }
+  .h-bars { transform: none; }
+
+  .h-final { padding: 28px 18px; }
+}
+
+/* ===== Accueil v2 : ordinateur ===== */
+.h-quick, .h-resume-band { display: none; }
+@media (min-width: 861px) {
+  /* 1. premier écran : tout tient dans la hauteur de l'écran */
+  .h-hero { min-height: 0; padding: 104px 0 44px; }
+  .h-hero__grid.container { width: min(1280px, 100% - 48px); grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: clamp(28px, 4vw, 56px); align-items: start; }
+  .h-hero h1 { font-size: clamp(2.4rem, 4vw, 3.5rem); margin-bottom: .4em; }
+  .h-hero__lead { margin-bottom: 1.4rem; }
+  .h-hero .h-tools { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .h-hero .h-tools__item { padding: 16px; }
+  .h-hero .h-tools__item strong { white-space: nowrap; font-size: 1rem; }
+  .h-hero__proof { margin-top: 1.4rem; }
+  .h-mock { display: none; }
+
+  /* 4. « Reprendre » : bandeau sous le premier écran (disparaît s'il n'y a rien) */
+  .h-resume-band { display: block; padding: 0 0 36px; }
+  .h-resume-band[hidden] { display: none; }
+  .h-resume-band .container { width: min(1280px, 100% - 48px); }
+  .h-resume-band .h-resume { display: flex; align-items: center; gap: 22px; margin: 0; padding: 16px 22px; }
+  .h-resume-band .h-resume__title { margin: 0; white-space: nowrap; }
+  .h-resume-band .h-resume__list { display: flex; flex-wrap: wrap; gap: 12px; flex: 1; }
+  .h-resume-band .h-resume__list li { flex: 1 1 320px; max-width: 460px; padding: 10px 14px; border-radius: 14px; background: var(--black-2); border: 1px solid var(--line); }
+  .h-resume-band .h-resume__list a.h-resume__main strong { font-size: 1rem; }
+
+  /* 2. calcul rapide à la place de la maquette */
+  .h-quick { display: grid; gap: 12px; padding: 22px; border-radius: 22px; border: 1px solid rgba(var(--accent-rgb), .35); background: radial-gradient(circle at 50% 0%, rgba(var(--accent-rgb), .16), transparent 70%), var(--black-2); box-shadow: 0 24px 60px -24px rgba(0, 0, 0, .6); }
+  .h-quick__head { display: grid; gap: 2px; }
+  .h-quick__head strong { font-family: var(--font-display); font-size: 1.25rem; }
+  .h-quick__head span { font-size: .85rem; color: var(--muted); }
+  .h-quick label { display: grid; gap: 6px; font-size: .78rem; font-weight: 600; color: var(--muted); }
+  .h-quick__in { display: flex; align-items: center; border: 1px solid var(--line); border-radius: 14px; background: var(--black); }
+  .h-quick__in:focus-within { border-color: var(--pink); }
+  .h-quick__in input { flex: 1; min-width: 0; width: 100%; padding: 12px 14px; border: 0; background: none; color: var(--text); font: 600 1.15rem var(--font-body); outline: none; }
+  .h-quick__in em { padding-right: 14px; font-style: normal; color: var(--muted); font-size: .9rem; }
+  .h-quick__chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .h-quick__chips button { padding: 5px 12px; border-radius: 999px; border: 1px solid var(--line); background: none; color: var(--muted); font: 500 .8rem var(--font-body); cursor: pointer; }
+  .h-quick__chips button:hover { color: var(--text); border-color: var(--pink); }
+  .h-quick__res { display: grid; gap: 2px; justify-items: center; padding: 16px; border-radius: 16px; background: var(--black); border: 1px solid rgba(var(--accent-rgb), .3); text-align: center; }
+  .h-quick__res span { font-size: .75rem; letter-spacing: .15em; text-transform: uppercase; color: var(--muted); }
+  .h-quick__res strong { font-family: var(--font-display); font-size: 2.6rem; line-height: 1.1; background: var(--grad-text); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .h-quick__res em { font-style: normal; color: var(--muted); font-size: .9rem; }
+  .h-quick__res.is-empty strong { background: none; color: var(--muted); }
+  .h-quick__eq { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  .h-quick__eq div { display: grid; gap: 1px; justify-items: center; padding: 8px 2px; border-radius: 10px; background: var(--black); font-size: .72rem; color: var(--muted); }
+  .h-quick__eq strong { color: var(--text); font-size: .92rem; font-variant-numeric: tabular-nums; }
+  .h-quick__note { margin: 0; font-size: .72rem; color: var(--muted); }
+  .h-quick__more { font-weight: 600; color: var(--pink); text-decoration: none; font-size: .92rem; }
+  .h-quick__more:hover { text-decoration: underline; }
+
+  /* 3. les quatre outils sur une ligne */
+  .page-home .section { padding: 80px 0; }
+  #outils .h-tool__visual { height: 140px; }
+  #outils .h-tool__body { padding: 18px 20px 22px; }
+  #outils .h-tool__body h3 { font-size: 1.2rem; }
+  #outils .h-tool__body p { font-size: .88rem; }
+
+  /* 5. le menu en haut met « Tracer un parcours » en avant */
+  .page-home .nav__links a[href="parcours.html"] { background: var(--grad); border-color: transparent; color: var(--on-accent); }
+  .page-home .nav__links a[href="parcours.html"] svg { color: inherit; }
+  .page-home .nav__links a[href="parcours.html"] svg * { stroke: currentColor; }
+  .page-home .nav__links a[href="parcours.html"] .ico-dot { fill: currentColor; }
+}
+@media (min-width: 1100px) {
+  #outils .h-tools { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+}
+@media (min-width: 861px) and (max-width: 1099px) {
+  .h-hero .h-tools { grid-template-columns: 1fr; }
+}
