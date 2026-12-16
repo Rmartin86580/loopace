@@ -1537,7 +1537,8 @@ function drawLoop(fit = false) {
       icon: L.divIcon({ className: "", html: `<span class="km-mark">${next / 1000}</span>`, iconSize: [22, 22], iconAnchor: [11, 11] }),
     }).addTo(loopLayer);
   }
-  if (fit) map.fitBounds(L.latLngBounds(line), { padding: [40, 40] });
+  // Ordinateur : le résultat est posé sur la carte, à gauche : on décale le tracé vers la droite
+  if (fit) map.fitBounds(L.latLngBounds(line), document.body.classList.contains("se-desk") ? { paddingTopLeft: [440, 50], paddingBottomRight: [50, 50] } : { padding: [40, 40] });
   renderLoopStats();
 }
 

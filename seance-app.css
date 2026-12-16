@@ -1,0 +1,105 @@
+/* Séance sur téléphone : une étape à la fois, détail des étapes replié */
+.se-stepper, .se-next { display: none; }
+/* détail des étapes : replié partout, le résumé en une phrase suffit */
+.se-steps-toggle { display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--black-2); color: var(--text); font: 600 .92rem var(--font-body); cursor: pointer; }
+.se-steps-toggle::after { content: "▾"; color: var(--pink); transition: transform .2s; }
+.se-steps-toggle[aria-expanded="true"]::after { transform: rotate(180deg); }
+.se-steps:not(.is-open) { display: none; }
+@media (max-width: 960px) {
+  .tool-hero { padding: 76px 0 8px; }
+  .tool-hero .eyebrow, .tool-hero p:not(.eyebrow) { display: none; }
+  .tool-hero h1 { font-size: 1.6rem; margin-bottom: 0; }
+
+  .se-stepper { display: flex; gap: 6px; max-width: 460px; margin: 0 auto 14px; padding: 4px; border-radius: 999px; background: var(--black-2); border: 1px solid var(--line); }
+  .se-stepper button { flex: 1; padding: .65em .8em; border: 0; border-radius: 999px; background: transparent; color: var(--muted); font: 600 .92rem var(--font-body); cursor: pointer; }
+  .se-stepper button b { display: inline-grid; place-items: center; width: 20px; height: 20px; margin-right: 6px; border-radius: 50%; background: var(--line); font-size: .75rem; }
+  .se-stepper button[aria-selected="true"] { background: var(--grad, var(--pink)); color: var(--on-accent); }
+  .se-stepper button[aria-selected="true"] b { background: rgba(0, 0, 0, .2); }
+
+  body[data-step="1"] .se-grid > .se-card:nth-of-type(2) { display: none; }
+  body[data-step="2"] .se-grid > .se-card:nth-of-type(1) { display: none; }
+  .se-card .tri-step { display: none; }           /* la pastille numérotée double l'onglet */
+
+  .se-next { display: block; width: 100%; padding: 14px 18px; border: 0; border-radius: 14px; background: var(--grad, var(--pink)); color: var(--on-accent); font: 700 1rem var(--font-body); cursor: pointer; }
+
+  .se-map { height: min(52vh, 440px); min-height: 320px; }
+}
+@media (max-width: 960px) {
+  .se-sport .seg { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
+  .se-sport .seg button { white-space: nowrap; }
+  /* longueur + « Créer ma boucle » restent à portée de pouce, sous la carte */
+  .se-loop { position: sticky; bottom: 8px; z-index: 6; padding: 10px; border-radius: 16px; background: var(--black-2); border: 1px solid var(--line); box-shadow: 0 10px 28px -8px rgba(0, 0, 0, .6); flex-wrap: nowrap; align-items: flex-end; }
+  .se-loop .field { min-width: 0; flex: 0 0 38%; }
+  .se-loop .btn { flex: 1; width: auto; padding: .8em .6em; }
+}
+@media (max-width: 960px) { .se-map { isolation: isolate; } }
+
+/* ===== Séance v2 : résumé, bloc d'import unique, objectif sur la carte, alerte de distance ===== */
+.se-summary { margin: 0; padding: 14px 16px; border-radius: 14px; border: 1px solid var(--line); background: var(--black-2); font-size: 1rem; line-height: 1.5; }
+.se-summary b { color: var(--pink); font-weight: 700; }
+.se-summary small { display: block; margin-top: 4px; color: var(--muted); font-size: .8rem; }
+.se-summary[hidden] { display: none; }
+
+/* un seul grand bloc tant qu'aucune vraie séance n'est chargée */
+.se-drop { display: none; gap: 10px; justify-items: center; text-align: center; padding: 22px 16px; border-radius: 18px; border: 2px dashed rgba(var(--accent-rgb), .45); background: radial-gradient(circle at 50% 0%, rgba(var(--accent-rgb), .14), transparent 70%), var(--black); }
+.se-drop strong { font-size: 1.1rem; }
+.se-drop span { font-size: .85rem; color: var(--muted); }
+.se-drop__main { width: 100%; max-width: 340px; padding: 14px 18px; border: 0; border-radius: 14px; background: var(--grad, var(--pink)); color: var(--on-accent); font: 700 1rem var(--font-body); cursor: pointer; }
+.se-drop__link { border: 0; background: none; color: var(--pink); font: 600 .88rem var(--font-body); text-decoration: underline; cursor: pointer; padding: 4px; }
+.se-card[data-seance="example"] .se-drop { display: grid; }
+.se-card[data-seance="example"] .se-fit,
+.se-card[data-seance="example"] .se-textbar,
+.se-card[data-seance="loaded"] .se-fit { display: none; }
+.se-textbar__more { padding: 8px 14px; font-size: .85rem; }
+
+/* objectif / résultat sur la carte */
+.se-goal { position: absolute; left: 10px; bottom: 28px; z-index: 500; padding: 7px 12px; border-radius: 999px; background: rgba(15, 20, 16, .88); color: #fff; border: 1px solid rgba(255, 255, 255, .18); font: 600 .82rem var(--font-body); box-shadow: 0 6px 18px rgba(0, 0, 0, .4); pointer-events: none; }
+.se-goal b { color: var(--pink); }
+.se-goal.is-warn { border-color: #ffb347; }
+.se-goal.is-warn b { color: #ffb347; }
+.se-goal[hidden] { display: none; }
+
+/* alerte : boucle hors fourchette */
+.se-alert { display: flex; align-items: center; justify-content: space-between; gap: 10px 14px; flex-wrap: wrap; margin: 0 0 12px; padding: 12px 14px; border-radius: 14px; border: 1px solid #ffb347; background: rgba(255, 179, 71, .1); font-size: .9rem; }
+.se-alert.is-ok { border-color: rgba(var(--accent-rgb), .5); background: rgba(var(--accent-rgb), .08); }
+.se-alert .btn { padding: 8px 16px; font-size: .88rem; border: 0; cursor: pointer; font-weight: 600; }
+.se-alert[hidden] { display: none; }
+
+/* ===== Séance v3 : ordinateur (≥ 961 px) ===== */
+.se-prof { display: none; }
+.se-dropall { position: fixed; inset: 0; z-index: 3000; display: none; place-items: center; background: rgba(8, 14, 10, .82); backdrop-filter: blur(3px); text-align: center; font: 700 1.6rem var(--font-display, sans-serif); color: #fff; pointer-events: none; }
+.se-dropall.is-on { display: grid; }
+.se-dropall div { padding: 40px 60px; border: 3px dashed var(--pink); border-radius: 24px; }
+.se-dropall small { display: block; margin-top: 8px; font: 500 .9rem var(--font-body, sans-serif); color: var(--muted); }
+
+@media (min-width: 961px) {
+  .se-grid.container { width: min(1560px, 100% - 48px); grid-template-columns: minmax(360px, 430px) minmax(0, 1fr); gap: 22px; }
+  .se-grid > .se-card:nth-of-type(2) { position: sticky; top: 76px; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: center; }
+  .se-grid > .se-card:nth-of-type(2) > h2 { display: none; }
+  .se-grid > .se-card:nth-of-type(2) > * { grid-column: 1 / -1; }
+  .se-grid > .se-card:nth-of-type(2) > .se-sport { grid-column: 1; grid-row: 1; }
+  .se-grid > .se-card:nth-of-type(2) > .se-start { grid-column: 2; grid-row: 1; }
+  .se-sport > span { display: none; }
+  .se-map { height: clamp(380px, calc(100vh - 430px), 760px); }
+
+  /* la liste des étapes défile dans la colonne de gauche */
+  .se-steps.is-open { max-height: 320px; overflow: auto; padding-right: 4px; }
+  .se-steps li { transition: background .15s; }
+  .se-steps li.se-step:hover, .se-repeat__head:hover { background: rgba(var(--accent-rgb), .12); }
+
+  /* résultat posé sur la carte */
+  .se-result--float { position: absolute; z-index: 600; left: 12px; right: auto; bottom: 28px; width: min(380px, calc(100% - 70px)); max-height: calc(100% - 70px); overflow: auto; padding: 14px; border-radius: 16px; background: rgba(15, 22, 17, .94); border: 1px solid rgba(var(--accent-rgb), .4); box-shadow: 0 12px 32px rgba(0, 0, 0, .5); gap: 10px; }
+  .se-result--float .se-result__stats strong { font-size: 1.1rem; }
+  .se-result--float .card__hint { font-size: .78rem; max-height: 84px; overflow: auto; }
+  .se-result--float .se-save { display: grid; grid-template-columns: 1fr 1fr; }
+  .se-result--float .se-save input { grid-column: 1 / -1; }
+  .se-result--float .se-save .btn { padding: .65em .8em; font-size: .85rem; }
+  .se-result--float .se-alert { margin: 0; }
+  .se-goal { left: 12px; top: 12px; bottom: auto; }
+  .se-prof { display: grid; gap: 6px; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--black); }
+  .se-prof[hidden] { display: none; }
+  .se-prof__head { display: flex; justify-content: space-between; font-size: .82rem; }
+  .se-prof__head span:last-child { color: var(--pink); font-weight: 600; }
+  .se-prof svg { width: 100%; height: 90px; display: block; }
+  .se-prof__legend { display: flex; gap: 14px; font-size: .74rem; color: var(--muted); }
+}
