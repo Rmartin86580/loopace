@@ -1,6 +1,6 @@
 // Petit serveur du site pour Railway (aucune dépendance). GitHub Pages ne l'utilise pas.
-// Il sert les fichiers du site et remplace l'ancienne adresse GitHub par l'adresse visitée,
-// pour que les aperçus dans les messageries marchent aussi avec un futur nom de domaine.
+// Il sert les fichiers du site et remplace l'adresse loopace.fr par l'adresse visitée,
+// pour que les aperçus dans les messageries marchent aussi sur l'adresse de test Railway.
 const http = require("http");
 const fs = require("fs");
 const path = require("path");
@@ -8,7 +8,7 @@ const zlib = require("zlib");
 
 const ROOT = __dirname;
 const PORT = process.env.PORT || 8080;
-const OLD_BASE = "https://rmartin86580.github.io/loopace/";
+const SITE_BASE = "https://loopace.fr/";
 const TYPES = {
   ".html": "text/html; charset=utf-8",
   ".css": "text/css; charset=utf-8",
@@ -44,8 +44,7 @@ function send(req, res, status, file, versioned) {
     const host = /^[a-z0-9.-]+(:\d+)?$/i.test(req.headers.host || "") ? req.headers.host : "localhost";
     const proto = req.headers["x-forwarded-proto"] === "https" ? "https" : "http";
     body = Buffer.from(body.toString("utf8")
-      .replaceAll(OLD_BASE, `${proto}://${host}/`)
-      .replace('<base href="/loopace/">', '<base href="/">'));
+      .replaceAll(SITE_BASE, `${proto}://${host}/`));
   }
   const headers = {
     "Content-Type": TYPES[ext],
