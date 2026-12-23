@@ -2,7 +2,7 @@
    Créateur de parcours Loopace
    - Carte : Leaflet + fonds OpenStreetMap / Esri
    - Itinéraire piéton : OSRM (routing.openstreetmap.de, profil « foot »)
-   - Altitude : Open-Meteo Elevation API
+   - Altitude : IGN en France, Open-Meteo ailleurs (altitude.js)
    - Recherche de lieu : Photon (komoot, données OpenStreetMap)
    Tous ces services sont gratuits.
    ========================================================= */
@@ -13,7 +13,6 @@ const ROUTERS = {
   other: "https://routing.openstreetmap.de/routed-foot/route/v1/driving/",
 };
 let sport = "run";
-const ELEVATION_URL = "https://api.open-meteo.com/v1/elevation";
 const SEARCH_URL = "https://photon.komoot.io/api/";
 const STORAGE_KEY = "rotiby-parcours";
 
@@ -247,25 +246,6 @@ $("routeSport").addEventListener("click", (e) => {
 $("snap").addEventListener("change", update);
 
 /* ---------- Altitude ---------- */
-function sampleRoute(n) {
-  const cum = [0];
-  for (let i = 1; i < route.length; i++) cum.push(cum[i - 1] + map.distance(route[i - 1], route[i]));
-  const out = [];
-  let j = 1;
-  for (let k = 0; k < n; k++) {
-    const target = (totalDist * k) / (n - 1);
-    while (j < route.length - 1 && cum[j] < target) j++;
-    const span = cum[j] - cum[j - 1] || 1;
-    const t = Math.min(1, Math.max(0, (target - cum[j - 1]) / span));
-    out.push({
-      lat: route[j - 1][0] + (route[j][0] - route[j - 1][0]) * t,
-      lng: route[j - 1][1] + (route[j][1] - route[j - 1][1]) * t,
-      d: target,
-    });
-  }
-  return out;
-}
-
 let elevationTimer;
 function loadElevation(v) {
   clearTimeout(elevationTimer);
@@ -274,22 +254,10 @@ function loadElevation(v) {
   renderProfile();
   if (totalDist < 20) return;
   elevationTimer = setTimeout(async () => {
-    // Un point tous les ~50 m, 100 points maximum (limite de l'API)
-    const samples = sampleRoute(Math.min(100, Math.max(2, Math.round(totalDist / 50))));
-    const lat = samples.map((s) => s.lat.toFixed(5)).join(",");
-    const lng = samples.map((s) => s.lng.toFixed(5)).join(",");
     try {
-      const res = await fetch(`${ELEVATION_URL}?latitude=${lat}&longitude=${lng}`);
-      const json = await res.json();
+      const samples = await Altitude.along(route);
       if (v !== version) return;
-      samples.forEach((s, i) => (s.ele = json.elevation[i]));
-      let gain = 0;
-      let loss = 0;
-      for (let i = 1; i < samples.length; i++) {
-        const diff = samples[i].ele - samples[i - 1].ele;
-        if (diff > 0) gain += diff; else loss -= diff;
-      }
-      elevation = { samples, gain: Math.round(gain), loss: Math.round(loss) };
+      elevation = { samples, ...Altitude.climb(Altitude.toProfile(samples)) };
       renderStats();
       renderProfile();
     } catch {
@@ -550,7 +518,7 @@ function saveRoute() {
     gain: elevation?.gain ?? null,
     loss: elevation?.loss ?? null,
     // Profil d'altitude [distance m, altitude m] : utilisé par le calculateur d'allure
-    profile: elevation ? elevation.samples.map((x) => [Math.round(x.d), Math.round(x.ele)]) : null,
+    profile: elevation ? Altitude.toProfile(elevation.samples) : null,
     // Tracé (allégé) : le calculateur d'allure n'a pas à le redemander au service d'itinéraire
     line: route.filter((_, i) => i % Math.ceil(route.length / 1500) === 0 || i === route.length - 1)
       .map(([lat, lng]) => [+lat.toFixed(5), +lng.toFixed(5)]),

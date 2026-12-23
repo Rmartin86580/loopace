@@ -2,14 +2,13 @@
    Import d'un parcours depuis un fichier : GPX, TCX ou FIT
    (parcours officiel d'une course, sortie enregistrée par ta montre…).
    Lecture dans le navigateur, rien n'est envoyé ; seule l'altitude manquante
-   est demandée à Open-Meteo. Le lecteur .fit vient de fit.js.
+   est demandée (IGN ou Open-Meteo, voir altitude.js). Le lecteur .fit vient de fit.js.
    readRouteFile(file) → { name, points: [[lat, lng, altitude ou null], …], sport: "run" | "bike" | null }
    routeRecord(r, sport) → parcours au format « Mes parcours » (rotiby-parcours), pour le sport demandé
    ========================================================= */
 const ROUTE_ACCEPT = ".gpx,.tcx,.fit";
 const ROUTE_EXT = /\.(gpx|tcx|fit)$/i;
 const ROUTE_STORE = "rotiby-parcours";
-const ROUTE_ELEVATION_URL = "https://api.open-meteo.com/v1/elevation";
 
 function geoDistance(a, b) {
   const rad = Math.PI / 180;
@@ -116,50 +115,20 @@ function routeWaypoints(points) {
   return wps.map((p, i) => ({ lat: +p[0].toFixed(6), lng: +p[1].toFixed(6), ...(i ? { straight: true } : {}) }));
 }
 
-// Profil d'altitude [distance m, altitude m] (100 points au plus) et dénivelé, comme dans l'outil Parcours
+// Profil d'altitude [distance m, altitude m] et dénivelé, comme dans l'outil Parcours
 async function importedProfile(points) {
-  const cum = [0];
-  for (let i = 1; i < points.length; i++) cum.push(cum[i - 1] + geoDistance(points[i - 1], points[i]));
-  const total = cum[cum.length - 1];
-  const n = Math.min(100, Math.max(2, Math.round(total / 50)));
-  const samples = [];
-  let j = 1;
-  for (let k = 0; k < n; k++) {
-    const target = (total * k) / (n - 1);
-    while (j < points.length - 1 && cum[j] < target) j++;
-    const t = Math.min(1, Math.max(0, (target - cum[j - 1]) / ((cum[j] - cum[j - 1]) || 1)));
-    const a = points[j - 1];
-    const b = points[j];
-    samples.push({
-      d: target,
-      lat: a[0] + (b[0] - a[0]) * t,
-      lng: a[1] + (b[1] - a[1]) * t,
-      ele: a[2] != null && b[2] != null ? a[2] + (b[2] - a[2]) * t : null,
-    });
-  }
-  // Altitude absente du fichier : on la demande à Open-Meteo
+  let samples = Altitude.sample(points);
+  const distance = samples[samples.length - 1].d;
+  // Altitude absente du fichier : on la demande
   if (samples.some((s) => s.ele == null)) {
     try {
-      const res = await fetch(`${ROUTE_ELEVATION_URL}?latitude=${samples.map((s) => s.lat.toFixed(5)).join(",")}&longitude=${samples.map((s) => s.lng.toFixed(5)).join(",")}`, { signal: AbortSignal.timeout(15000) });
-      const json = await res.json();
-      samples.forEach((s, i) => { s.ele = json.elevation[i]; });
+      samples = await Altitude.along(points);
     } catch {
-      return { distance: total, profile: null, gain: null, loss: null };
+      return { distance, profile: null, gain: null, loss: null };
     }
   }
-  const profile = samples.map((s) => [Math.round(s.d), Math.round(s.ele)]);
-  // Dénivelé sur l'altitude lissée (± 100 m) : le « bruit » des données n'invente pas de côtes
-  const smooth = profile.map(([d]) => {
-    const near = profile.filter(([d2]) => Math.abs(d2 - d) <= 100);
-    return near.reduce((sum, p) => sum + p[1], 0) / near.length;
-  });
-  let gain = 0;
-  let loss = 0;
-  for (let i = 1; i < smooth.length; i++) {
-    const dz = smooth[i] - smooth[i - 1];
-    if (dz > 0) gain += dz; else loss -= dz;
-  }
-  return { distance: total, profile, gain: Math.round(gain), loss: Math.round(loss) };
+  const profile = Altitude.toProfile(samples);
+  return { distance, profile, ...Altitude.climb(profile) };
 }
 
 // Parcours importé au format « Mes parcours » (sans l'enregistrer)

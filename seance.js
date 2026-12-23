@@ -5,7 +5,7 @@
       la durée et la distance de la séance.
    2. On choisit un point de départ : on crée une boucle de cette longueur
       qui revient au départ, colorée selon les étapes de la séance.
-   Services gratuits : BRouter (itinéraires sans grandes routes), OSRM en secours, Photon, Open-Meteo.
+   Services gratuits : BRouter (itinéraires sans grandes routes), OSRM en secours, Photon, IGN et Open-Meteo (altitude.js).
    ========================================================= */
 const $ = (id) => document.getElementById(id);
 // Itinéraire des boucles : BRouter (profil randonnée, qui évite les grandes routes) ;
@@ -37,7 +37,6 @@ const SOFT_WAY = /^(track|path|bridleway)$/;
 // Routes à éviter pour courir : autoroutes, voies rapides, nationales et routes principales
 const BIG_ROADS = /^(motorway|trunk|primary)(_link)?$/;
 const SEARCH_URL = "https://photon.komoot.io/api/";
-const ELEVATION_URL = "https://api.open-meteo.com/v1/elevation";
 const ROUTES_KEY = "rotiby-parcours"; // parcours de l'outil Parcours
 const STORE_KEY = "rotiby-seance";
 
@@ -1575,40 +1574,14 @@ function renderLoopStats() {
   if (!$("loopName").value) $("loopName").value = `Séance ${workout?.sec ? fmtDuration(workout.sec) : ""} · ${fmtNum(loop.distance / 1000, 1)} km`.replace("  ", " ");
 }
 
-// Altitude : 100 points le long de la boucle (Open-Meteo, gratuit)
+// Altitude le long de la boucle (IGN en France, Open-Meteo ailleurs)
 async function loadElevation() {
   const current = loop;
-  const line = current.line;
-  const cum = [0];
-  for (let i = 1; i < line.length; i++) cum.push(cum[i - 1] + haversine(line[i - 1], line[i]));
-  const total = cum[cum.length - 1];
-  const n = 100;
-  const samples = [];
-  let j = 1;
-  for (let k = 0; k < n; k++) {
-    const target = (total * k) / (n - 1);
-    while (j < line.length - 1 && cum[j] < target) j++;
-    const t = Math.min(1, Math.max(0, (target - cum[j - 1]) / ((cum[j] - cum[j - 1]) || 1)));
-    samples.push([target, line[j - 1][0] + (line[j][0] - line[j - 1][0]) * t, line[j - 1][1] + (line[j][1] - line[j - 1][1]) * t]);
-  }
   try {
-    const res = await fetch(`${ELEVATION_URL}?latitude=${samples.map((s) => s[1].toFixed(5)).join(",")}&longitude=${samples.map((s) => s[2].toFixed(5)).join(",")}`, { signal: AbortSignal.timeout(15000) });
-    const json = await res.json();
+    const samples = await Altitude.along(current.line);
     if (current !== loop) return;
-    loop.profile = samples.map((s, i) => [Math.round(s[0]), Math.round(json.elevation[i])]);
-    // Dénivelé sur l'altitude lissée (± 100 m) : le « bruit » des données n'invente pas de côtes
-    const smooth = loop.profile.map(([d]) => {
-      const near = loop.profile.filter(([d2]) => Math.abs(d2 - d) <= 100);
-      return near.reduce((a, p) => a + p[1], 0) / near.length;
-    });
-    let gain = 0;
-    let loss = 0;
-    for (let i = 1; i < smooth.length; i++) {
-      const dz = smooth[i] - smooth[i - 1];
-      if (dz > 0) gain += dz; else loss -= dz;
-    }
-    loop.gain = Math.round(gain);
-    loop.loss = Math.round(loss);
+    loop.profile = Altitude.toProfile(samples);
+    Object.assign(loop, Altitude.climb(loop.profile));
   } catch {
     if (current === loop) loop.gain = loop.loss = null;
   }

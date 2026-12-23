@@ -55,8 +55,7 @@ function buildTrack() {
   for (let i = 1; i < route.length; i++) cum.push(cum[i - 1] + map.distance(route[i - 1], route[i]));
   // D+ cumulé à partir des échantillons d'altitude (s'ils sont disponibles)
   const ele = elevation?.samples || null;
-  const gain = [0];
-  if (ele) for (let i = 1; i < ele.length; i++) gain.push(gain[i - 1] + Math.max(0, ele[i].ele - ele[i - 1].ele));
+  const gain = ele ? Altitude.cumulate(Altitude.smooth(Altitude.toProfile(ele))).gain : [0];
   return { cum, total: cum[cum.length - 1], ele, gain };
 }
 
@@ -97,7 +96,7 @@ function elevationAt(track, s) {
   const t = Math.min(1, Math.max(0, (s - e[k - 1].d) / ((e[k].d - e[k - 1].d) || 1)));
   return {
     ele: e[k - 1].ele + (e[k].ele - e[k - 1].ele) * t,
-    gain: track.gain[k - 1] + Math.max(0, e[k].ele - e[k - 1].ele) * t,
+    gain: track.gain[k - 1] + (track.gain[k] - track.gain[k - 1]) * t,
   };
 }
 

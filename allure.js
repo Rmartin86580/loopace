@@ -362,7 +362,6 @@ compute();
    ========================================================= */
 const ROUTES_KEY = "rotiby-parcours";
 const ROUTER_URL = "https://routing.openstreetmap.de/routed-foot/route/v1/driving/";
-const ELEVATION_URL = "https://api.open-meteo.com/v1/elevation";
 // Objectifs gardés séparément pour la course (time, pace) et le vélo (btime, speed)
 const rp = { goal: "time", req: 0, goals: { time: "", pace: "5:30", btime: "", speed: "28" }, touched: { time: false, pace: false, btime: false, speed: false } };
 const isBike = () => state.sport === "bike";
@@ -389,12 +388,6 @@ function gradeFactor(g) {
 }
 
 /* ---------- Profil des anciens parcours (enregistrés sans altitude) ---------- */
-function haversine(a, b) {
-  const r = Math.PI / 180;
-  const x = Math.sin(((b[0] - a[0]) * r) / 2) ** 2 + Math.cos(a[0] * r) * Math.cos(b[0] * r) * Math.sin(((b[1] - a[1]) * r) / 2) ** 2;
-  return 6371000 * 2 * Math.asin(Math.sqrt(x));
-}
-
 // Tracé du parcours : enregistré avec le parcours (récent), sinon redemandé en UNE requête
 async function routeLine(route) {
   if (route.line?.length > 1) return { line: route.line, approx: false };
@@ -412,21 +405,7 @@ async function routeLine(route) {
 // Renvoie { profile, approx } ; approx = tracé estimé en ligne droite (service indisponible)
 async function buildProfile(route) {
   const { line, approx } = await routeLine(route);
-  const cum = [0];
-  for (let i = 1; i < line.length; i++) cum.push(cum[i - 1] + haversine(line[i - 1], line[i]));
-  const total = cum[cum.length - 1];
-  const n = Math.min(100, Math.max(2, Math.round(total / 50)));
-  const samples = [];
-  let j = 1;
-  for (let k = 0; k < n; k++) {
-    const target = (total * k) / (n - 1);
-    while (j < line.length - 1 && cum[j] < target) j++;
-    const t = Math.min(1, Math.max(0, (target - cum[j - 1]) / ((cum[j] - cum[j - 1]) || 1)));
-    samples.push([target, line[j - 1][0] + (line[j][0] - line[j - 1][0]) * t, line[j - 1][1] + (line[j][1] - line[j - 1][1]) * t]);
-  }
-  const res = await fetch(`${ELEVATION_URL}?latitude=${samples.map((s) => s[1].toFixed(5)).join(",")}&longitude=${samples.map((s) => s[2].toFixed(5)).join(",")}`, { signal: AbortSignal.timeout(15000) });
-  const json = await res.json();
-  return { profile: samples.map((s, i) => [Math.round(s[0]), Math.round(json.elevation[i])]), approx };
+  return { profile: Altitude.toProfile(await Altitude.along(line)), approx };
 }
 
 /* ---------- Calcul ---------- */
@@ -446,14 +425,9 @@ function flatPace(profile) {
   return NaN;
 }
 
-// Lisse l'altitude (moyenne sur ±100 m) : les données d'altitude ont un petit « bruit »
+// Altitude lissée (±100 m) : les données d'altitude ont un petit « bruit »
 // qui, sinon, inventerait des montées et descentes sur un parcours plat.
-function smoothProfile(profile, radius = 100) {
-  return profile.map(([d]) => {
-    const near = profile.filter(([d2]) => Math.abs(d2 - d) <= radius);
-    return [d, near.reduce((sum, p) => sum + p[1], 0) / near.length];
-  });
-}
+const smoothProfile = (profile) => Altitude.smooth(profile);
 
 function predictOnProfile(rawProfile, spm) {
   const profile = smoothProfile(rawProfile);
@@ -461,15 +435,12 @@ function predictOnProfile(rawProfile, spm) {
   const kms = [];
   let cur = { len: 0, time: 0, climb: 0 };
   let time = 0;
-  let gain = 0;
-  let loss = 0;
   for (let i = 1; i < profile.length; i++) {
     const [d0, e0] = profile[i - 1];
     const [d1, e1] = profile[i];
     const len = d1 - d0;
     if (len <= 0) continue;
     const dz = e1 - e0;
-    if (dz > 0) gain += dz; else loss -= dz;
     const f = gradeFactor((dz / len) * 100);
     // Découpe le tronçon aux bornes de kilomètre
     let pos = d0;
@@ -490,7 +461,7 @@ function predictOnProfile(rawProfile, spm) {
     }
   }
   if (cur.len > 1) kms.push(cur);
-  return { total, time, gain: Math.round(gain), loss: Math.round(loss), kms, flat: total * spm };
+  return { total, time, ...Altitude.climb(profile, true), kms, flat: total * spm };
 }
 
 /* ---------- Vélo : temps selon la vitesse sur le plat et le dénivelé ---------- */
@@ -502,15 +473,12 @@ function predictBike(profile, kmh, step) {
   const kms = [];
   let cur = { len: 0, time: 0, climb: 0 };
   let time = 0;
-  let gain = 0;
-  let loss = 0;
   for (let i = 1; i < profile.length; i++) {
     const [d0, e0] = profile[i - 1];
     const [d1, e1] = profile[i];
     const len = d1 - d0;
     if (len <= 0) continue;
     const dz = e1 - e0;
-    if (dz > 0) gain += dz; else loss -= dz;
     let pos = d0;
     while (pos < d1 - 1e-6) {
       const stepEnd = (Math.floor(pos / step) + 1) * step;
@@ -531,7 +499,7 @@ function predictBike(profile, kmh, step) {
     }
   }
   if (cur.len > 1) kms.push(cur);
-  return { total, time, gain: Math.round(gain), loss: Math.round(loss), kms };
+  return { total, time, ...Altitude.climb(profile, true), kms };
 }
 
 // Vitesse sur le plat qui donne le temps visé sur ce parcours (recherche par dichotomie)

@@ -77,21 +77,11 @@ function routeProfile(route) {
   if (!p || p.length < 2) return null;
   const k = route.distance > 0 ? route.distance / p[p.length - 1][0] : 1;
   const scaled = p.map(([d, e]) => [d * k, e]);
-  return scaled.map(([d]) => {
-    const near = scaled.filter(([d2]) => Math.abs(d2 - d) <= 100);
-    return [d, near.reduce((s, x) => s + x[1], 0) / near.length];
-  });
+  return Altitude.smooth(scaled);
 }
 
-function climb(profile) {
-  let gain = 0;
-  let loss = 0;
-  for (let i = 1; i < profile.length; i++) {
-    const dz = profile[i][1] - profile[i - 1][1];
-    if (dz > 0) gain += dz; else loss -= dz;
-  }
-  return { gain: Math.round(gain), loss: Math.round(loss) };
-}
+// D+ et D− d'un profil déjà lissé
+const climb = (profile) => Altitude.climb(profile, true);
 
 // Course : « km équivalent plat » du parcours. Temps = allure du plat × cet effort (et inversement).
 function runEffortKm(route) {
@@ -911,11 +901,14 @@ const toB64 = (str) => {
 };
 const fromB64 = (s) => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0)));
 
+// Profil allégé (200 points au plus) pour garder un lien court
+const lightProfile = (p) => (p?.length > 200 ? Array.from({ length: 200 }, (_, i) => p[Math.round((i * (p.length - 1)) / 199)]) : p);
+
 function shareLink() {
   const used = [$("bikeRoute").value, $("runRoute").value].filter(Boolean);
   const routes = readRoutes()
     .filter((r) => used.includes(r.id))
-    .map(({ id, name, sport, distance, gain, loss, profile, waypoints, snap }) => ({ id, name, sport, distance, gain, loss, profile, waypoints, snap }));
+    .map(({ id, name, sport, distance, gain, loss, profile, waypoints, snap }) => ({ id, name, sport, distance, gain, loss, profile: lightProfile(profile), waypoints, snap }));
   const data = { v: 1, state: currentState(), routes };
   return `${location.origin}${location.pathname}#plan=${toB64(JSON.stringify(data))}`;
 }
