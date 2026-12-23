@@ -31,21 +31,21 @@
   <!-- Thème couleurs du logo : supprimer cette ligne pour revenir au rose d'origine -->
   <link rel="stylesheet" href="theme-logo.css?v=142">
   <link rel="stylesheet" href="theme-light.css?v=143">
-  <link rel="stylesheet" href="premium.css?v=4">
+  <link rel="stylesheet" href="premium.css?v=5">
   <script>try { if (localStorage.getItem("loopace-theme") === "light") document.documentElement.dataset.theme = "light"; } catch (e) {}</script>
 </head>
 <body class="page-home">
   <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="lpGrad" gradientUnits="userSpaceOnUse" x1="2" y1="3" x2="22" y2="21"><stop offset="0" style="stop-color:var(--pink)"/><stop offset="1" style="stop-color:var(--lilac)"/></linearGradient></defs></svg>
 
   <header class="nav" id="nav">
-    <a href="index.html" class="nav__brand" aria-label="Loopace — accueil">
+    <a href="./" class="nav__brand" aria-label="Loopace — accueil">
       <span class="logo"><img class="logo__img logo__img--on-dark" src="assets/loopace-logo-clair.png" alt="Loopace" width="502" height="104"><img class="logo__img logo__img--on-light" src="assets/loopace-logo-sombre.png" alt="" width="502" height="104"></span>
     </a>
     <nav class="nav__links" aria-label="Outils">
-      <a href="parcours.html" title="Tracer un parcours" class="nav__link"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="url(#lpGrad)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 19H14a3.5 3.5 0 0 0 0-7h-4a3.5 3.5 0 0 1 0-7h5.5" stroke-dasharray="2.4 3.2"/><circle cx="5.5" cy="19" r="2"/><circle cx="18" cy="5" r="2.6" class="ico-dot" fill="url(#lpGrad)" stroke="none"/></svg><span class="nav__full">Tracer un parcours</span><span class="nav__short">Parcours</span></a>
-      <a href="allure.html" title="Calculer mon allure" class="nav__link"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="url(#lpGrad)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g transform="translate(1.5 0)"><circle cx="13" cy="13.5" r="7.5"/><path d="M13 10v3.5l2.5 1.5M11 2.5h4M13 2.5V6"/><path d="M1 11h2.5M0 15h2.5" opacity=".7"/></g></svg><span class="nav__full">Calculer mon allure</span><span class="nav__short">Allure</span></a>
-      <a href="seance.html" title="Séance → boucle" class="nav__link"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="url(#lpGrad)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 18h4v-5h4v5h3V7h4v11h5"/><circle cx="15" cy="3.5" r="1.4" class="ico-dot" fill="url(#lpGrad)" stroke="none"/></svg><span class="nav__full">Séance → boucle</span><span class="nav__short">Séance</span></a>
-      <a href="triathlon.html" title="Planificateur triathlon (bientôt)" class="nav__link" data-tri hidden><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="url(#lpGrad)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12c-2.2-2.8-3.8-4.5-6-4.5a4.5 4.5 0 0 0 0 9c2.2 0 3.8-1.7 6-4.5zm0 0c2.2 2.8 3.8 4.5 6 4.5a4.5 4.5 0 0 0 0-9c-2.2 0-3.8 1.7-6 4.5z"/></svg><span class="nav__full">Triathlon</span><span class="nav__short">Tri</span><em class="nav__soon">Bientôt</em></a>
+      <a href="parcours" title="Tracer un parcours" class="nav__link"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="url(#lpGrad)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 19H14a3.5 3.5 0 0 0 0-7h-4a3.5 3.5 0 0 1 0-7h5.5" stroke-dasharray="2.4 3.2"/><circle cx="5.5" cy="19" r="2"/><circle cx="18" cy="5" r="2.6" class="ico-dot" fill="url(#lpGrad)" stroke="none"/></svg><span class="nav__full">Tracer un parcours</span><span class="nav__short">Parcours</span></a>
+      <a href="allure" title="Calculer mon allure" class="nav__link"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="url(#lpGrad)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g transform="translate(1.5 0)"><circle cx="13" cy="13.5" r="7.5"/><path d="M13 10v3.5l2.5 1.5M11 2.5h4M13 2.5V6"/><path d="M1 11h2.5M0 15h2.5" opacity=".7"/></g></svg><span class="nav__full">Calculer mon allure</span><span class="nav__short">Allure</span></a>
+      <a href="seance" title="Séance → boucle" class="nav__link"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="url(#lpGrad)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 18h4v-5h4v5h3V7h4v11h5"/><circle cx="15" cy="3.5" r="1.4" class="ico-dot" fill="url(#lpGrad)" stroke="none"/></svg><span class="nav__full">Séance → boucle</span><span class="nav__short">Séance</span></a>
+      <a href="triathlon" title="Planificateur triathlon (bientôt)" class="nav__link" data-tri hidden><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="url(#lpGrad)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12c-2.2-2.8-3.8-4.5-6-4.5a4.5 4.5 0 0 0 0 9c2.2 0 3.8-1.7 6-4.5zm0 0c2.2 2.8 3.8 4.5 6 4.5a4.5 4.5 0 0 0 0-9c-2.2 0-3.8 1.7-6 4.5z"/></svg><span class="nav__full">Triathlon</span><span class="nav__short">Tri</span><em class="nav__soon">Bientôt</em></a>
     </nav>
   </header>
 
@@ -61,11 +61,11 @@
         <div class="a-duo">
           <article>
             <div><h2>Trace ton parcours</h2><p>Distance et dénivelé en direct.</p></div>
-            <a href="parcours.html" class="btn">Tracer<span> un parcours</span></a>
+            <a href="parcours" class="btn">Tracer<span> un parcours</span></a>
           </article>
           <article>
             <div><h2>Trouve ton allure</h2><p>Montées et descentes comprises.</p></div>
-            <a href="allure.html" class="btn">Calculer<span> mon allure</span></a>
+            <a href="allure" class="btn">Calculer<span> mon allure</span></a>
           </article>
         </div>
       </div>
@@ -81,15 +81,15 @@
       <div class="container">
         <h2>Et pour aller plus loin</h2>
         <div class="a-cartes">
-        <a class="a-carte" href="seance.html">
+        <a class="a-carte" href="seance">
           <div class="a-vue" aria-hidden="true"><img class="a-nuit" src="assets/vue-seance-sombre.webp?v=1" width="800" height="886" alt="" loading="lazy"><img class="a-jour" src="assets/vue-seance-clair.webp?v=1" width="800" height="886" alt="" loading="lazy"><svg viewBox="0 0 1120 1240" preserveAspectRatio="xMidYMin slice"><path class="a-lueur" d="M410 958L442 931L499 951L507 943L527 941L546 935L555 929L579 933L597 928L609 930L608 931L622 925L623 911L633 898L637 886L650 878L665 853L662 844L663 838L679 804L685 784L696 759L699 757L711 756L713 753L710 743L713 738L755 721L807 693L815 686L819 675L798 670L783 663L774 656L774 647L756 646L766 638L727 664L669 694L717 667L703 661L703 658L713 651L721 639L696 636L644 619L706 570L722 536L740 518L750 517L758 510L758 500L800 473L867 464L908 463L920 465L954 459L1013 462L1036 452L1038 440L1048 428L1054 427L1062 416L1059 408L1027 404L997 396L967 382L950 378L914 378L879 386L888 376L935 344L997 321L1035 309L1050 307L983 301L953 274L940 269L941 264L919 269L918 274L911 280L896 286L820 310L714 326L650 330L598 340L568 356L561 365L549 372L542 379L529 383L474 394L457 385L451 371L435 371L419 366L343 385L283 414L258 423L255 427L270 424L279 425L281 427L279 430L286 434L284 443L296 448L275 475L340 464L344 474L290 497L271 508L188 569L165 592L138 606L117 621L73 634L78 642L68 649L78 642L116 657L132 679L139 693L140 706L174 729L182 738L183 751L202 761L210 776L255 794L283 816L331 841L344 854L354 878L370 889L367 905L442 931L410 958"/><path class="a-doux" d="M410 958L442 931L499 951L507 943L527 941L546 935L555 929L579 933L597 928L609 930L608 931L622 925L623 911L633 898L637 886L650 878L665 853L662 844L663 838L679 804L685 784L696 759L699 757L711 756L713 753L710 743L713 738L776 711L790 701L807 693L816 684L819 674L798 670L783 663L774 656L774 647L760 646"/><path class="a-doux" d="M719 644L721 639L696 636L644 619L706 570L715 548L724 533"/><path class="a-doux" d="M1013 462L1036 452L1038 440L1048 428L1054 427L1062 416L1059 408L1027 404"/><path class="a-doux" d="M997 321L1035 309L1050 307L983 301L974 292L964 285"/><path class="a-doux" d="M789 316L761 318L714 326L650 330L610 338"/><path class="a-doux" d="M399 370L343 385L283 414L262 421L255 427L270 424L280 427"/><path class="a-doux" d="M231 539L188 569L159 596L138 606L116 622L97 625L73 634L78 642L68 649L78 642L116 657L132 679L139 693L140 706L174 729L182 738L183 751L202 761L210 776L255 794L283 816L331 841L344 854L354 878L370 889L367 905L442 931L410 958"/><path class="a-fort" d="M766 646L756 646L766 639L727 664L669 694L717 667L703 661L703 658L719 644L721 639L718 638"/><path class="a-fort" d="M722 536L740 518L750 517L758 510L758 500L800 473L867 464L908 463L920 465L954 459L968 460"/><path class="a-fort" d="M1027 404L997 396L967 382L950 378L914 378L879 386L888 376L903 368L921 352L935 344L971 330"/><path class="a-fort" d="M964 285L953 274L940 269L941 264L919 269L918 274L911 280L879 292L820 310L775 317"/><path class="a-fort" d="M616 337L595 341L586 348L573 353L561 365L541 380L474 394L457 385L450 370L435 371L419 366L399 370"/><path class="a-fort" d="M265 426L279 425L281 427L279 430L286 434L284 443L296 450L275 475L340 464L344 474L290 497L271 508L223 544"/></svg></div>
           <h3>Ta séance, en boucle</h3><p>Une boucle à la bonne longueur, efforts compris.</p>
         </a>
-        <a class="a-carte" href="allure.html#routeSection">
+        <a class="a-carte" href="allure#routeSection">
           <div class="a-vue" aria-hidden="true"><img class="a-nuit" src="assets/vue-bracelet-sombre.webp?v=1" width="800" height="886" alt="" loading="lazy"><img class="a-jour" src="assets/vue-bracelet-clair.webp?v=1" width="800" height="886" alt="" loading="lazy"><div class="a-bande"><b>1:15:00</b><ol><li><span>1</span>5:35</li><li><span>2</span>12:14</li><li><span>3</span>17:10</li><li><span>4</span>23:56</li><li><span>5</span>29:26</li><li><span>6</span>35:03</li><li><span>7</span>40:55</li></ol></div></div>
           <h3>Ton bracelet d'allure</h3><p>Tes temps de passage, au poignet ou en fond d'écran.</p>
         </a>
-        <a class="a-carte" href="parcours.html">
+        <a class="a-carte" href="parcours">
           <div class="a-vue" aria-hidden="true"><img class="a-nuit" src="assets/vue-video-sombre.webp?v=1" width="800" height="886" alt="" loading="lazy"><img class="a-jour" src="assets/vue-video-clair.webp?v=1" width="800" height="886" alt="" loading="lazy"><svg viewBox="0 0 1120 1240" preserveAspectRatio="xMidYMin slice"><path class="a-reste" d="M1166 715L1120 702L1138 684L1125 681L1119 674L1098 663L1102 659L1102 655L1093 648L1094 644L1096 644L1088 638L1069 635L987 609L972 608L943 602L905 583L884 568L879 564L881 559L880 556L867 551L863 546L860 520L848 484L842 477L832 470L822 477L809 481L794 484L778 482L739 503L716 508L698 508L670 519L683 527L699 544L732 566L734 572L741 576L692 564L679 558L664 563L636 548L648 552L614 522L551 482L498 454L430 425L424 419L422 414L429 395L432 393L428 378L428 364L394 348L340 335L322 333L313 340L284 350L255 353L246 356L221 378L215 394L204 384L197 373L166 350L150 330L143 316L126 293L120 300L112 303L108 309L89 306L39 307L14 311L-11 312L-14 320L-14 323L-12 324L12 323L27 327L38 336L51 357L77 372L77 387L74 399L85 416L87 427L85 433L90 443L97 446L106 457L110 468L125 475L131 483L137 486L159 492L172 500L189 504L193 508L197 518L195 546L159 554L122 552L121 555L124 557L123 559L118 559L132 568L167 596L195 610L219 628L226 639L223 657L225 661L230 664L237 656L237 651L243 646L252 649L259 648L271 654L281 654L315 681L299 657L291 648L313 652L370 700L425 732L472 771L511 791L526 814L549 833L553 841L552 847L566 864L586 861L601 868L586 861L596 857L625 839L672 832L700 830L728 830L772 815L792 811L819 810L841 800L871 795L909 772L948 759L987 740L1008 736L1047 733L1065 727L1091 728L1120 702L1166 715"/><path class="a-lueur" d="M1166 715L1120 702L1138 684L1125 681L1119 674L1098 663L1102 659L1102 655L1093 648L1094 644L1096 644L1088 638L1069 635L987 609L972 608L943 602L905 583L884 568L879 564L881 559L880 556L867 551L863 546L860 520L848 484L842 477L832 470L822 477L809 481L794 484L778 482L739 503L716 508L698 508L670 519L683 527L699 544L732 566L734 572L741 576L692 564L679 558L664 563L636 548L648 552L614 522L551 482L498 454L430 425L424 419L422 414L429 395L432 393L428 378L428 364L422 360L394 348L369 341L322 333L313 340L284 350L255 353L246 356L221 378L215 394L204 384L197 373L166 350L150 330L143 316L126 293L120 300L112 303L108 309L89 306L39 307L14 311L-11 312L-14 323L12 323L27 327L38 336L51 357L77 372L77 387L74 399L85 416L87 427L85 433L90 443L97 446L106 457L110 468L125 475L131 483L192 507L197 518L195 546L187 547"/><path class="a-fort" d="M1166 715L1120 702L1138 684L1125 681L1119 674L1098 663L1102 659L1102 655L1093 648L1094 644L1096 644L1088 638L1069 635L987 609L972 608L943 602L905 583L884 568L879 564L881 559L880 556L867 551L863 546L860 520L848 484L842 477L832 470L822 477L809 481L794 484L778 482L739 503L716 508L698 508L670 519L683 527L699 544L732 566L734 572L741 576L692 564L679 558L664 563L636 548L648 552L614 522L551 482L498 454L430 425L424 419L422 414L429 395L432 393L428 378L428 364L422 360L394 348L369 341L322 333L313 340L284 350L255 353L246 356L221 378L215 394L204 384L197 373L166 350L150 330L143 316L126 293L120 300L112 303L108 309L89 306L39 307L14 311L-11 312L-14 323L12 323L27 327L38 336L51 357L77 372L77 387L74 399L85 416L87 427L85 433L90 443L97 446L106 457L110 468L125 475L131 483L192 507L197 518L195 546L187 547"/><circle cx="187" cy="547" r="15"/></svg><i class="a-play"></i></div>
           <h3>Ta vidéo 3D</h3><p>Le survol de ton parcours, à partager.</p>
         </a>
@@ -101,10 +101,10 @@
   <footer class="a-foot">
     <div class="container">
       <span>© <span id="year"></span> Loopace · Tous droits réservés · Utilisation par des IA interdite · Cartes © OpenStreetMap · Relief © IGN</span>
-      <nav aria-label="Informations"><a href="mailto:rotiby@outlook.fr">Une idée, un bug ?</a><a href="mentions-legales.html">Mentions légales et confidentialité</a></nav>
+      <nav aria-label="Informations"><a href="mailto:rotiby@outlook.fr">Une idée, un bug ?</a><a href="mentions-legales">Mentions légales et confidentialité</a></nav>
     </div>
   </footer>
 
-  <script src="script.js?v=156"></script>
+  <script src="script.js?v=157"></script>
 </body>
 </html>

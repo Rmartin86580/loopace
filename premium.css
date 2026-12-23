@@ -33,9 +33,9 @@
 :root:not([data-theme="light"]) .nav__link:hover { color: var(--text); background: rgba(247, 250, 239, .06); border-color: transparent; }
 :root:not([data-theme="light"]) .nav__link .ico { stroke: currentColor; color: inherit; }
 :root:not([data-theme="light"]) .nav__link .ico-dot { fill: currentColor; }
-:root:not([data-theme="light"]) .nav__link.is-active, :root:not([data-theme="light"]) .page-home .nav__links a[href="parcours.html"].is-active { background: var(--choisi); color: var(--text); }
-:root:not([data-theme="light"]) .page-home .nav__links a[href="parcours.html"]:not(.is-active) { background: none; border-color: transparent; color: var(--muted); }
-:root:not([data-theme="light"]) .page-home .nav__links a[href="parcours.html"]:not(.is-active):hover { background: rgba(247, 250, 239, .06); color: var(--text); }
+:root:not([data-theme="light"]) .nav__link.is-active, :root:not([data-theme="light"]) .page-home .nav__links a[href="parcours"].is-active { background: var(--choisi); color: var(--text); }
+:root:not([data-theme="light"]) .page-home .nav__links a[href="parcours"]:not(.is-active) { background: none; border-color: transparent; color: var(--muted); }
+:root:not([data-theme="light"]) .page-home .nav__links a[href="parcours"]:not(.is-active):hover { background: rgba(247, 250, 239, .06); color: var(--text); }
 :root:not([data-theme="light"]) .theme-toggle { border-color: transparent; color: var(--muted); }
 
 /* ----- Boutons ----- */

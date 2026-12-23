@@ -518,6 +518,7 @@ function bikeFlatSpeed(profile, target, step) {
 function fitProfile(route) {
   const p = route.profile;
   const len = p[p.length - 1][0];
+  if (Math.abs(route.distance - len) < 1) return p; // simple arrondi : même D+ que dans l'outil Parcours
   const k = route.distance > 0 && len > 0 ? route.distance / len : 1;
   return p.map(([d, e]) => [d * k, e]);
 }

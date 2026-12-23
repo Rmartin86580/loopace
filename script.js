@@ -1,6 +1,12 @@
 // Nom du site, repris dans les vidéos, le bracelet, le GPX et les fichiers téléchargés
 const BRAND = "Loopace";
 
+// Adresses courtes : une ancienne adresse (loopace.fr/parcours.html) devient loopace.fr/parcours dans la barre du navigateur
+if (location.protocol.startsWith("http")) {
+  const old = location.pathname.match(/^(.*\/)(index|parcours|allure|seance|triathlon|courses|mentions-legales)\.html$/);
+  if (old) window.history.replaceState(null, "", old[1] + (old[2] === "index" ? "" : old[2]) + location.search + location.hash);
+}
+
 // Logos du kit Loopace, intégrés au code (copies de assets/loopace-logo-*.png et loopace-icone-192.png).
 // En « data: », ils peuvent être dessinés dans les vidéos, le bracelet et la fiche imprimable,
 // même quand le site est ouvert en double-cliquant le fichier (file://).
@@ -205,13 +211,13 @@ const ROUTE_IMPORT_TEXT = {
     const routes = JSON.parse(localStorage.getItem("rotiby-parcours")) || [];
     routes.slice(0, 2).forEach((r) => {
       const id = encodeURIComponent(r.id);
-      items.push(`<li><a class="h-resume__main" href="parcours.html?route=${id}"><strong>${esc(r.name)}</strong><span>${km(r.distance || 0)} km${r.gain != null ? ` · D+ ${r.gain} m` : ""}</span></a><a class="h-resume__go" href="allure.html?route=${id}#routeSection">Prédire mes temps →</a></li>`);
+      items.push(`<li><a class="h-resume__main" href="parcours?route=${id}"><strong>${esc(r.name)}</strong><span>${km(r.distance || 0)} km${r.gain != null ? ` · D+ ${r.gain} m` : ""}</span></a><a class="h-resume__go" href="allure?route=${id}#routeSection">Prédire mes temps →</a></li>`);
     });
     const seance = JSON.parse(localStorage.getItem("rotiby-seance"));
     const text = (seance?.text || "").trim();
     if (text && !text.startsWith("Warm up\n21 min @ 06:19-07:22")) { // pas l'exemple
       const first = text.split("\n")[0].slice(0, 40);
-      items.push(`<li><a class="h-resume__main" href="seance.html"><strong>Ma séance</strong><span>${esc(first)}…</span></a><a class="h-resume__go" href="seance.html">Créer la boucle →</a></li>`);
+      items.push(`<li><a class="h-resume__main" href="seance"><strong>Ma séance</strong><span>${esc(first)}…</span></a><a class="h-resume__go" href="seance">Créer la boucle →</a></li>`);
     }
   } catch { /* rien d'enregistré ou stockage bloqué */ }
   if (!items.length) return;

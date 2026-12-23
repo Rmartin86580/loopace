@@ -539,7 +539,7 @@ $("saveBtn").addEventListener("click", () => {
 // Prédire mes temps : le parcours est enregistré puis ouvert dans le calculateur d'allure (dénivelé compris)
 $("predictBtn").addEventListener("click", () => {
   const id = saveRoute();
-  if (id) location.href = `allure.html?route=${encodeURIComponent(id)}#routeSection`;
+  if (id) location.href = `allure?route=${encodeURIComponent(id)}#routeSection`;
 });
 
 $("savedList").addEventListener("click", (e) => {
@@ -589,7 +589,7 @@ setSport("run", false);
 renderSaved();
 update();
 
-// Ouvert depuis « Reprendre » sur l'accueil : parcours.html?route=… charge ce parcours enregistré
+// Ouvert depuis « Reprendre » sur l'accueil : parcours?route=… charge ce parcours enregistré
 (function openFromLink() {
   const id = new URLSearchParams(location.search).get("route");
   if (!id) return;
@@ -719,7 +719,7 @@ $("shareBtn").addEventListener("click", async () => {
   }
 });
 
-// Ouverture d'un lien partagé : parcours.html#p=…
+// Ouverture d'un lien partagé : parcours#p=…
 (function openShared() {
   const m = location.hash.match(/^#p=([A-Za-z0-9_-]+)/);
   if (!m) return;

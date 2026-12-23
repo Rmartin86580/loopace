@@ -10,5 +10,5 @@
 }
 .tool-hero, .tool-hero p { color: var(--text); }
 @media (max-width: 860px) {
-  .page-tool.fond-allure::after, .page-tool.fond-seance::after { inset: 0 0 auto; height: 100vh; height: 100lvh; background: var(--relief-m) 50% 0 / auto 78% no-repeat; -webkit-mask-image: linear-gradient(#000 45%, transparent 78%); mask-image: linear-gradient(#000 45%, transparent 78%); }
+  .page-tool.fond-allure::after, .page-tool.fond-seance::after { inset: 0 0 auto; height: 100vh; height: 100lvh; background: var(--relief-m) 50% 0 / max(100vw, 71vh) auto no-repeat; -webkit-mask-image: linear-gradient(#000 45%, transparent 78%); mask-image: linear-gradient(#000 45%, transparent 78%); }
 }

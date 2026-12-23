@@ -32,7 +32,8 @@ function publicFile(pathname) {
   if (parts.some((p) => /[\\:\0]/.test(p) || p === "node_modules" || p.startsWith("_") || (p.startsWith(".") && p !== ".well-known"))) return null;
   if (parts.length === 1 && PRIVATE.has(parts[0].toLowerCase())) return null;
   if (pathname.endsWith("/")) parts.push("index.html");
-  const file = path.join(ROOT, ...parts);
+  let file = path.join(ROOT, ...parts);
+  if (!path.extname(file)) file += ".html"; // adresses courtes : /parcours sert parcours.html, comme GitHub Pages
   if (!TYPES[path.extname(file).toLowerCase()]) return null;
   try { return fs.statSync(file).isFile() ? file : null; } catch { return null; }
 }

@@ -14,7 +14,7 @@
   <meta property="og:locale" content="fr_FR">
   <meta property="og:title" content="Calculateur d'allure — Loopace">
   <meta property="og:description" content="Calcule ton allure, ton temps ou ta distance en course à pied, natation et vélo. Temps de passage et prédiction sur ton parcours. Gratuit.">
-  <meta property="og:url" content="https://loopace.fr/allure.html">
+  <meta property="og:url" content="https://loopace.fr/allure">
   <meta property="og:image" content="https://loopace.fr/assets/og/allure-2.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -32,22 +32,22 @@
   <!-- Thème couleurs du logo : supprimer cette ligne pour revenir au rose d'origine -->
   <link rel="stylesheet" href="theme-logo.css?v=142">
   <link rel="stylesheet" href="theme-light.css?v=143">
-  <link rel="stylesheet" href="premium.css?v=4">
-  <link rel="stylesheet" href="fond-montagne.css?v=2">
+  <link rel="stylesheet" href="premium.css?v=5">
+  <link rel="stylesheet" href="fond-montagne.css?v=3">
   <script>try { if (localStorage.getItem("loopace-theme") === "light") document.documentElement.dataset.theme = "light"; } catch (e) {}</script>
 </head>
 <body class="page-tool fond-allure">
   <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="lpGrad" gradientUnits="userSpaceOnUse" x1="2" y1="3" x2="22" y2="21"><stop offset="0" style="stop-color:var(--pink)"/><stop offset="1" style="stop-color:var(--lilac)"/></linearGradient></defs></svg>
 
   <header class="nav" id="nav">
-    <a href="index.html" class="nav__brand" aria-label="Loopace — accueil">
+    <a href="./" class="nav__brand" aria-label="Loopace — accueil">
       <span class="logo"><img class="logo__img logo__img--on-dark" src="assets/loopace-logo-clair.png" alt="Loopace" width="502" height="104"><img class="logo__img logo__img--on-light" src="assets/loopace-logo-sombre.png" alt="" width="502" height="104"></span>
     </a>
     <nav class="nav__links" aria-label="Outils">
-      <a href="parcours.html" title="Tracer un parcours" class="nav__link"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="url(#lpGrad)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 19H14a3.5 3.5 0 0 0 0-7h-4a3.5 3.5 0 0 1 0-7h5.5" stroke-dasharray="2.4 3.2"/><circle cx="5.5" cy="19" r="2"/><circle cx="18" cy="5" r="2.6" class="ico-dot" fill="url(#lpGrad)" stroke="none"/></svg><span class="nav__full">Tracer un parcours</span><span class="nav__short">Parcours</span></a>
-      <a href="allure.html" title="Calculer mon allure" class="nav__link is-active" aria-current="page"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="url(#lpGrad)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g transform="translate(1.5 0)"><circle cx="13" cy="13.5" r="7.5"/><path d="M13 10v3.5l2.5 1.5M11 2.5h4M13 2.5V6"/><path d="M1 11h2.5M0 15h2.5" opacity=".7"/></g></svg><span class="nav__full">Calculer mon allure</span><span class="nav__short">Allure</span></a>
-      <a href="seance.html" title="Séance → boucle" class="nav__link"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="url(#lpGrad)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 18h4v-5h4v5h3V7h4v11h5"/><circle cx="15" cy="3.5" r="1.4" class="ico-dot" fill="url(#lpGrad)" stroke="none"/></svg><span class="nav__full">Séance → boucle</span><span class="nav__short">Séance</span></a>
-      <a href="triathlon.html" title="Planificateur triathlon (bientôt)" class="nav__link" data-tri hidden><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="url(#lpGrad)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12c-2.2-2.8-3.8-4.5-6-4.5a4.5 4.5 0 0 0 0 9c2.2 0 3.8-1.7 6-4.5zm0 0c2.2 2.8 3.8 4.5 6 4.5a4.5 4.5 0 0 0 0-9c-2.2 0-3.8 1.7-6 4.5z"/></svg><span class="nav__full">Triathlon</span><span class="nav__short">Tri</span><em class="nav__soon">Bientôt</em></a>
+      <a href="parcours" title="Tracer un parcours" class="nav__link"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="url(#lpGrad)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 19H14a3.5 3.5 0 0 0 0-7h-4a3.5 3.5 0 0 1 0-7h5.5" stroke-dasharray="2.4 3.2"/><circle cx="5.5" cy="19" r="2"/><circle cx="18" cy="5" r="2.6" class="ico-dot" fill="url(#lpGrad)" stroke="none"/></svg><span class="nav__full">Tracer un parcours</span><span class="nav__short">Parcours</span></a>
+      <a href="allure" title="Calculer mon allure" class="nav__link is-active" aria-current="page"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="url(#lpGrad)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g transform="translate(1.5 0)"><circle cx="13" cy="13.5" r="7.5"/><path d="M13 10v3.5l2.5 1.5M11 2.5h4M13 2.5V6"/><path d="M1 11h2.5M0 15h2.5" opacity=".7"/></g></svg><span class="nav__full">Calculer mon allure</span><span class="nav__short">Allure</span></a>
+      <a href="seance" title="Séance → boucle" class="nav__link"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="url(#lpGrad)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 18h4v-5h4v5h3V7h4v11h5"/><circle cx="15" cy="3.5" r="1.4" class="ico-dot" fill="url(#lpGrad)" stroke="none"/></svg><span class="nav__full">Séance → boucle</span><span class="nav__short">Séance</span></a>
+      <a href="triathlon" title="Planificateur triathlon (bientôt)" class="nav__link" data-tri hidden><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="url(#lpGrad)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12c-2.2-2.8-3.8-4.5-6-4.5a4.5 4.5 0 0 0 0 9c2.2 0 3.8-1.7 6-4.5zm0 0c2.2 2.8 3.8 4.5 6 4.5a4.5 4.5 0 0 0 0-9c-2.2 0-3.8 1.7-6 4.5z"/></svg><span class="nav__full">Triathlon</span><span class="nav__short">Tri</span><em class="nav__soon">Bientôt</em></a>
     </nav>
   </header>
 
@@ -178,7 +178,7 @@
         <div class="rp-empty" id="rpEmpty" hidden>
           <p id="rpEmptyText">Tu n'as pas encore de parcours enregistré dans ce navigateur.</p>
           <div class="rp-empty__actions">
-            <a class="btn" href="parcours.html">Créer un parcours</a>
+            <a class="btn" href="parcours">Créer un parcours</a>
             <button type="button" class="btn btn--ghost route-import__btn js-route-import">
               <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="url(#lpGrad)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>
               Importer un GPX
@@ -222,7 +222,7 @@
           </div>
 
           <div class="rp-status card__hint" id="rpStatus" hidden></div>
-          <p class="rp-approx" id="rpApprox" hidden>Profil approximatif : le service d'itinéraire n'a pas répondu, les montées et descentes ont été estimées en ligne droite entre tes points. Rouvre ce parcours dans l'outil <a href="parcours.html">Parcours</a> et enregistre-le à nouveau pour un résultat exact.</p>
+          <p class="rp-approx" id="rpApprox" hidden>Profil approximatif : le service d'itinéraire n'a pas répondu, les montées et descentes ont été estimées en ligne droite entre tes points. Rouvre ce parcours dans l'outil <a href="parcours">Parcours</a> et enregistre-le à nouveau pour un résultat exact.</p>
 
           <div class="rp-results" id="rpResults">
             <div class="result rp-result">
@@ -299,14 +299,14 @@
 
   <footer class="footer">
     <img src="assets/loopace-icone-192.png" alt="" width="22" height="22" class="foot-icon">
-    <span>© <span id="year"></span> Loopace · Tous droits réservés · Utilisation par des IA interdite · <a href="mentions-legales.html">Mentions légales</a> · Une idée, un bug&nbsp;? <a href="mailto:rotiby@outlook.fr">rotiby@outlook.fr</a></span>
+    <span>© <span id="year"></span> Loopace · Tous droits réservés · Utilisation par des IA interdite · <a href="mentions-legales">Mentions légales</a> · Une idée, un bug&nbsp;? <a href="mailto:rotiby@outlook.fr">rotiby@outlook.fr</a></span>
   </footer>
 
-  <script src="script.js?v=156"></script>
+  <script src="script.js?v=157"></script>
   <script src="fit.js?v=150"></script>
   <script src="altitude.js?v=1"></script>
   <script src="route-file.js?v=152"></script>
-  <script src="allure.js?v=157"></script>
+  <script src="allure.js?v=159"></script>
   <script src="allure-app.js?v=3"></script>
   <script src="band.js?v=130"></script>
 </body>

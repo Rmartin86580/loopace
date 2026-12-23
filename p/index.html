@@ -24,11 +24,11 @@
     // Les données du parcours sont après le dernier point (le nom avant n'est là que pour être lisible)
     var h = location.hash.slice(1);
     var data = h.slice(h.lastIndexOf(".") + 1);
-    location.replace("../parcours.html" + (/^[A-Za-z0-9_-]+$/.test(data) ? "#p=" + data : ""));
+    location.replace("../parcours" + (/^[A-Za-z0-9_-]+$/.test(data) ? "#p=" + data : ""));
   </script>
   <style>body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #15291F; color: #F7FAEF; font: 16px system-ui, sans-serif; } a { color: #B7E532; }</style>
 </head>
 <body>
-  <p>Ouverture du parcours… <a href="../parcours.html">Ouvrir Loopace</a></p>
+  <p>Ouverture du parcours… <a href="../parcours">Ouvrir Loopace</a></p>
 </body>
 </html>
