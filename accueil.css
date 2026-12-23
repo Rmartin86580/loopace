@@ -1,0 +1,105 @@
+/* Accueil : un vrai paysage en 3D (relief IGN de Beaune), le tracé et les allures posés dessus,
+   puis les deux outils principaux. Image refaite par _charte/source/relief-rendu.py. */
+.a-hero { position: relative; overflow: hidden; height: clamp(560px, 100vh, 1040px); height: clamp(560px, 100svh, 1040px); }
+.a-hero__in { position: relative; height: 100%; display: flex; flex-direction: column; justify-content: space-between; padding: calc(68px + clamp(20px, 5vh, 56px)) 0 clamp(24px, 5vh, 52px); pointer-events: none; }
+.a-hero__in a { pointer-events: auto; }
+.a-hero h1 { font-size: clamp(2.2rem, 4.6vw, 4.2rem); line-height: 1.05; font-weight: 600; letter-spacing: -.035em; margin: 0; text-align: center; }
+
+.a-fond { position: absolute; inset: 0; overflow: hidden; -webkit-mask-image: linear-gradient(#000 76%, transparent); mask-image: linear-gradient(#000 76%, transparent); }
+.a-scene { --l: max(80vw, 180vh); position: absolute; left: 50%; top: 53%; width: var(--l); aspect-ratio: 2400 / 1240; transform: translate(-51%, -50%); }
+.a-scene img, .a-scene svg { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
+.a-jour, [data-theme="light"] .a-nuit { display: none; }
+[data-theme="light"] .a-jour { display: block; }
+.a-scene use { fill: none; stroke: var(--pink); stroke-width: 7; stroke-linejoin: round; stroke-linecap: round; stroke-dasharray: 1; animation: a-trace 3s cubic-bezier(.4, 0, .3, 1) both; }
+.a-scene .a-lueur { stroke-width: 34; opacity: .1; }
+.a-scene .a-lueur--2 { stroke-width: 19; opacity: .16; }
+@keyframes a-trace { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+
+/* Repères : un point sur le tracé et son étiquette à droite */
+.a-scene ul { list-style: none; margin: 0; padding: 0; }
+.a-scene li { position: absolute; width: 0; height: 0; animation: a-monte .7s 1.6s ease-out both; }
+.a-scene li::before { content: ""; position: absolute; width: 12px; height: 12px; margin: -6px; border-radius: 50%; background: var(--text); box-shadow: 0 0 0 4px rgba(0, 0, 0, .35); }
+.a-scene li span { position: absolute; left: 20px; top: -13px; white-space: nowrap; font-size: .88rem; line-height: 1.4; color: var(--text); }
+.a-scene li strong { display: block; font: 600 1.35rem/1.15 var(--font-display); letter-spacing: -.02em; }
+.a-scene .a-haut span { left: 16px; top: -46px; }
+@keyframes a-monte { from { opacity: 0; translate: 0 10px; } to { opacity: 1; translate: 0 0; } }
+@media (prefers-reduced-motion: reduce) { .a-scene use, .a-scene li { animation: none; } }
+
+.a-duo { display: flex; justify-content: space-between; align-items: end; gap: 32px; }
+.a-duo article { display: grid; gap: 18px; justify-items: start; }
+.a-duo h2 { font-size: clamp(1.4rem, 2.2vw, 1.9rem); font-weight: 600; margin: 0 0 4px; }
+.a-duo p { margin: 0; }
+.a-duo .btn { font-size: 1.02rem; }
+.a-duo .btn span { white-space: pre; }
+
+/* « Reprendre » : une ligne, sans cadre (rempli par script.js) */
+.h-resume { margin-top: 24px; padding: 20px 28px; border: 1px solid var(--line); border-radius: 24px; background: linear-gradient(100deg, var(--black-3), var(--black-2)); }
+.h-resume[hidden] { display: none; }
+.h-resume__title { margin: 0 0 8px; font-size: .88rem; color: var(--muted); }
+.h-resume__list { list-style: none; margin: 0; padding: 0; }
+.h-resume__list li { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 8px 0; }
+.h-resume__main { min-width: 0; }
+.h-resume__main strong { display: block; font-weight: 600; overflow-wrap: anywhere; }
+.h-resume__main span { font-size: .88rem; color: var(--muted); }
+.h-resume__go { flex: none; font-size: .9rem; color: var(--muted); padding: 10px 0; }
+.h-resume__main:hover strong, .h-resume__go:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+/* La suite : trois vues des mêmes collines */
+.a-suite { padding: clamp(56px, 9vh, 96px) 0 clamp(72px, 12vh, 120px); }
+.a-suite h2 { font-size: clamp(1.7rem, 3.4vw, 2.8rem); margin-bottom: clamp(24px, 4vw, 44px); }
+.a-cartes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+.a-carte { display: block; }
+.a-vue { position: relative; aspect-ratio: 1 / 1.06; margin-bottom: 20px; border-radius: 24px; overflow: hidden; background: linear-gradient(#214430, var(--black) 85%); }
+[data-theme="light"] .a-vue { background: linear-gradient(#dfe9cf, #f3f7ea 85%); }
+.a-vue img, .a-vue svg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; transition: transform 1.2s cubic-bezier(.2, .6, .2, 1); }
+.a-carte:hover .a-vue img, .a-carte:hover .a-vue svg { transform: scale(1.04); }
+.a-vue path { fill: none; stroke: var(--pink); stroke-width: 11; stroke-linecap: round; stroke-linejoin: round; }
+.a-vue .a-lueur { stroke-width: 40; opacity: .13; }
+.a-vue .a-doux, .a-vue .a-reste { stroke: var(--text); stroke-width: 6; opacity: .55; }
+.a-vue circle { fill: var(--text); }
+.a-carte h3 { font-size: 1.35rem; margin: 0 0 4px; }
+.a-carte p { margin: 0; }
+.a-carte:hover h3 { text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 1px; }
+.a-play { position: absolute; left: 50%; top: 50%; width: 68px; height: 68px; margin: -34px; border-radius: 50%; background: #F7FAEF; box-shadow: 0 16px 40px rgba(0, 0, 0, .45); }
+.a-play::before { content: ""; position: absolute; left: 27px; top: 22px; border: solid transparent; border-width: 12px 0 12px 19px; border-left-color: #0F1D16; }
+/* bracelet : vrais temps de passage, objectif 1:15:00 */
+.a-bande { position: absolute; left: 50%; top: 9%; width: 40%; min-width: 128px; height: 110%; transform: translateX(-50%) rotate(7deg); border-radius: 14px; background: #F7FAEF; color: #0F1D16; box-shadow: 0 30px 60px rgba(0, 0, 0, .5); overflow: hidden; }
+.a-bande b { display: block; padding: 12px 0; background: #0F1D16; color: #B7E532; font: 600 1.25rem var(--font-display); text-align: center; }
+.a-bande ol { list-style: none; margin: 0; padding: 4px 14px; font-variant-numeric: tabular-nums; }
+.a-bande li { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid rgba(15, 29, 22, .14); font-weight: 600; font-size: .95rem; }
+.a-bande span { font-weight: 400; opacity: .65; }
+
+.a-foot { border-top: 1px solid var(--line); padding: 32px 0; font-size: .85rem; color: var(--muted); }
+.a-foot .container { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 32px; }
+.a-foot a:hover { color: var(--text); text-decoration: underline; }
+.a-foot nav { display: flex; flex-wrap: wrap; gap: 10px 24px; }
+
+@media (min-width: 861px) and (max-height: 760px) {
+  .a-scene { --l: 158vh; top: 55%; }
+  .a-hero h1 { font-size: clamp(2.2rem, 4vw, 3.4rem); }
+  .a-scene li strong { font-size: 1.15rem; }
+  .a-scene .a-dep span { left: 24px; top: -40px; }
+}
+@media (max-width: 860px) {
+  .a-hero { height: clamp(540px, 100svh, 760px); }
+  .a-hero__in { padding: 90px 0 20px; }
+  .a-hero h1 { font-size: clamp(1.8rem, 8.6vw, 3rem); }
+  .a-hero h1 .grad { display: block; }
+  .a-fond { position: absolute; inset: 0; overflow: hidden; -webkit-mask-image: linear-gradient(#000 76%, transparent); mask-image: linear-gradient(#000 76%, transparent); }
+.a-scene { --l: clamp(700px, 200vw, 1300px); top: 47%; }
+  .a-scene use { stroke-width: 10; }
+  .a-scene li::before { width: 10px; height: 10px; margin: -5px; }
+  .a-scene li span { left: 14px; top: -10px; font-size: .78rem; }
+  .a-scene li strong { font-size: 1.05rem; }
+  .a-scene .a-haut span { left: 10px; top: -38px; }
+  .a-scene .a-dep span { left: auto; right: 0; top: 12px; text-align: right; }
+  .a-duo { display: grid; gap: 0; }
+  .a-duo article { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 14px; padding: 14px 0; border-top: 1px solid var(--line); }
+  .a-duo h2 { font-size: 1.15rem; margin: 0; }
+  .a-duo p { font-size: .88rem; line-height: 1.4; }
+  .a-duo .btn { min-width: 112px; min-height: 48px; padding: 0 18px; }
+  .a-duo .btn span { display: none; }
+  .h-resume { padding: 16px 18px; }
+  .a-cartes { grid-template-columns: 1fr; gap: 36px; }
+  .a-vue { aspect-ratio: 1 / .93; margin-bottom: 16px; border-radius: 20px; }
+}

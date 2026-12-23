@@ -1,0 +1,71 @@
+/* =========================================================
+   HABILLAGE PREMIUM (essai) — thème sombre uniquement.
+   Chargé en dernier. Pour revenir à l'ancien style : retirer
+   la ligne « premium.css » des pages.
+   Fond vert sombre à halo, citron réservé à l'action principale.
+   ========================================================= */
+:root:not([data-theme="light"]) {
+  --black: #12241B;
+  --black-2: #182D22;
+  --black-3: #1E382B;
+  --line: rgba(247, 250, 239, .09);
+  --grad: linear-gradient(#B7E532, #B7E532);
+  --on-accent: #0F1D16;
+  --choisi: rgba(247, 250, 239, .13);   /* onglet ou choix sélectionné : blanc discret, pas de citron */
+}
+
+/* ----- Fond : halo vert et grain léger ----- */
+:root:not([data-theme="light"]) body::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23g)'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse 75% 65% at 50% 12%, #214430 0%, rgba(33, 68, 48, 0) 100%);
+}
+
+/* ----- Titres et petits textes ----- */
+:root:not([data-theme="light"]) h1, :root:not([data-theme="light"]) h2, :root:not([data-theme="light"]) h3 { font-weight: 600; letter-spacing: -.03em; }
+:root:not([data-theme="light"]) h2 .grad { background: none; color: inherit; }
+:root:not([data-theme="light"]) .eyebrow { color: var(--muted); font-weight: 500; letter-spacing: .01em; text-transform: none; font-size: .88rem; }
+
+/* ----- Menu ----- */
+:root:not([data-theme="light"]) .nav { background: rgba(18, 36, 27, .78); }
+:root:not([data-theme="light"]) .nav__link { border-color: transparent; font-weight: 500; color: var(--muted); }
+:root:not([data-theme="light"]) .nav__link:hover { color: var(--text); background: rgba(247, 250, 239, .06); border-color: transparent; }
+:root:not([data-theme="light"]) .nav__link .ico { stroke: currentColor; color: inherit; }
+:root:not([data-theme="light"]) .nav__link .ico-dot { fill: currentColor; }
+:root:not([data-theme="light"]) .nav__link.is-active, :root:not([data-theme="light"]) .page-home .nav__links a[href="parcours.html"].is-active { background: var(--choisi); color: var(--text); }
+:root:not([data-theme="light"]) .page-home .nav__links a[href="parcours.html"]:not(.is-active) { background: none; border-color: transparent; color: var(--muted); }
+:root:not([data-theme="light"]) .page-home .nav__links a[href="parcours.html"]:not(.is-active):hover { background: rgba(247, 250, 239, .06); color: var(--text); }
+:root:not([data-theme="light"]) .theme-toggle { border-color: transparent; color: var(--muted); }
+
+/* ----- Boutons ----- */
+:root:not([data-theme="light"]) .btn:hover { box-shadow: none; transform: none; filter: brightness(1.07); }
+:root:not([data-theme="light"]) .btn--ghost { border-color: rgba(247, 250, 239, .2); }
+:root:not([data-theme="light"]) .btn--ghost:hover { border-color: rgba(247, 250, 239, .35); filter: none; }
+
+/* ----- Onglets et choix sélectionnés ----- */
+:root:not([data-theme="light"]) .seg button[aria-pressed="true"],
+:root:not([data-theme="light"]) .ptabs button[aria-selected="true"],
+:root:not([data-theme="light"]) .chip-custom.is-active,
+:root:not([data-theme="light"]) .chips--step button[aria-pressed="true"],
+:root:not([data-theme="light"]) .tool-choice__item[aria-selected="true"],
+:root:not([data-theme="light"]) .se-import[aria-pressed="true"],
+:root:not([data-theme="light"]) .se-stepper button[aria-selected="true"] { background: var(--choisi); color: var(--text); border-color: transparent; }
+:root:not([data-theme="light"]) .seg button[aria-pressed="true"] svg, :root:not([data-theme="light"]) .seg button[aria-pressed="true"] svg * { color: currentColor; }
+:root:not([data-theme="light"]) .tri-step { background: var(--choisi); color: var(--text); }
+
+/* ----- Panneaux : plus de halo citron ----- */
+:root:not([data-theme="light"]) .result, :root:not([data-theme="light"]) .stats-card { background: var(--black-2); border-color: var(--line); }
+:root:not([data-theme="light"]) .band-cta { background: var(--black-2); color: var(--text); border: 1px solid var(--line); }
+:root:not([data-theme="light"]) .band-cta p, :root:not([data-theme="light"]) .band-cta span { color: var(--muted); }
+:root:not([data-theme="light"]) .band-cta h3, :root:not([data-theme="light"]) .band-cta strong { color: var(--text); }
+:root:not([data-theme="light"]) .band-cta .btn, :root:not([data-theme="light"]) .band-cta button { background: var(--grad); color: var(--on-accent); }
+:root:not([data-theme="light"]) .band-cta .btn span, :root:not([data-theme="light"]) .band-cta button span { color: inherit; }
+:root:not([data-theme="light"]) .se-drop { background: var(--black); border-color: rgba(247, 250, 239, .2); }
+
+/* ----- Pastilles et bandeaux posés sur la carte ----- */
+:root:not([data-theme="light"]) .icon-btn { background: rgba(18, 36, 27, .7); }
+:root:not([data-theme="light"]) .map-pill { background: rgba(18, 36, 27, .85); }
+:root:not([data-theme="light"]) .leaflet-control-attribution { background: rgba(18, 36, 27, .7) !important; }
+@media (max-width: 860px) { :root:not([data-theme="light"]) .map-stats:not([hidden]) { background: rgba(18, 36, 27, .92); } }
+:root:not([data-theme="light"]) .se-map__hint { background: rgba(18, 36, 27, .85); }

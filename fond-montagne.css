@@ -1,0 +1,14 @@
+/* Fond montagne des pages outils (Allure, Séance) : mêmes collines que l'accueil, fixes derrière les cadres.
+   Pour l'enlever : retirer la classe « fond-… » du <body> et ce fichier. */
+.fond-allure { --relief: url("assets/fond-allure-sombre.webp?v=1"); --relief-m: url("assets/vue-bracelet-sombre.webp?v=1"); }
+.fond-seance { --relief: url("assets/fond-seance-sombre.webp?v=1"); --relief-m: url("assets/vue-seance-sombre.webp?v=1"); }
+[data-theme="light"] .fond-allure { --relief: url("assets/fond-allure-clair.webp?v=1"); --relief-m: url("assets/vue-bracelet-clair.webp?v=1"); }
+[data-theme="light"] .fond-seance { --relief: url("assets/fond-seance-clair.webp?v=1"); --relief-m: url("assets/vue-seance-clair.webp?v=1"); }
+.page-tool.fond-allure::after, .page-tool.fond-seance::after {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: .72;
+  background: var(--relief) 50% 30% / max(100vw, 194vh) auto no-repeat;
+}
+.tool-hero, .tool-hero p { color: var(--text); }
+@media (max-width: 860px) {
+  .page-tool.fond-allure::after, .page-tool.fond-seance::after { inset: 0 0 auto; height: 100vh; height: 100lvh; background: var(--relief-m) 50% 0 / auto 78% no-repeat; -webkit-mask-image: linear-gradient(#000 45%, transparent 78%); mask-image: linear-gradient(#000 45%, transparent 78%); }
+}
