@@ -254,6 +254,7 @@ td.grade.down { color: #7dd3c0; }
 .band-preview { display: grid; place-items: start center; max-height: 56dvh; overflow: auto; border-radius: 12px; }
 .band-preview--band { width: 120px; background: #e6ecda; padding: 8px; }
 .band-preview--wall { width: 150px; }
+.band-preview--wall .band-canvas { border: 1px solid rgba(247, 250, 239, .22); border-radius: 14px; }
 .band-canvas { width: 100%; height: auto; display: block; border-radius: 6px; box-shadow: 0 8px 24px rgba(0, 0, 0, .4); }
 
 @media (max-width: 760px) {

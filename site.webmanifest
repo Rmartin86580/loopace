@@ -1,0 +1,15 @@
+{
+  "name": "Loopace",
+  "short_name": "Loopace",
+  "description": "Trace ton parcours, calcule ton allure, prépare ta séance.",
+  "lang": "fr",
+  "start_url": "./",
+  "display": "browser",
+  "background_color": "#12241B",
+  "theme_color": "#12241B",
+  "icons": [
+    { "src": "assets/loopace-app-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/loopace-app-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/loopace-app-ronde-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

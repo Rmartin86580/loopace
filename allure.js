@@ -208,6 +208,7 @@ function renderSplits(ok, d, t, r) {
     name: `${SPORT_NAMES[state.sport]} · ${fmtDist(d)}`,
     time: t,
     info: [`${fmtDist(d)} · ${sp.speed ? `${paceCell} km/h` : `${paceCell} ${sp.paceUnit}`}`, "Allure régulière"],
+    labelHead: sp.distUnit === "m" ? "M" : "KM",
     paceHead: sp.speed ? "KM/H" : sp.paceUnit === "/km" ? "ALLURE" : "/100 M",
     splits: rows.map((m, i) => ({ label: label(m), cum: m * r, paceTxt: paceCell, grade: 0, finish: i === rows.length - 1 })),
   };
@@ -707,6 +708,7 @@ async function renderRoutePredict() {
     time: r.time,
     info: [`${fmtNum(r.total / 1000)} km · ${fmtPace(r.time / (r.total / 1000))} /km moy.`, `D+ ${r.gain} m · D− ${r.loss} m`],
     paceHead: "ALLURE",
+    profile,
     splits: [],
   };
   $("bandBtn").disabled = false;
@@ -765,6 +767,7 @@ function renderBikePredict(route, rawProfile) {
     time: r.time,
     info: [`${fmtNum(r.total / 1000)} km · ${fmtNum(avg, 1)} km/h moy.`, `D+ ${r.gain} m · D− ${r.loss} m`],
     paceHead: "KM/H",
+    profile,
     splits: [],
   };
   $("bandBtn").disabled = false;
